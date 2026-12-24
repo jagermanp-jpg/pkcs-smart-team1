@@ -4,19 +4,21 @@
 h1{color:#f3c64f;font-size:26px;margin:0}h2{font-size:19px;margin:0}p{margin:4px 0;overflow-wrap:anywhere}.s{color:#b9c4e4;font-size:14px}
 button,input{font:inherit;min-height:44px;border-radius:8px;border:1.5px solid #5e74ad;background:none;color:#fff;padding:0 14px}button{cursor:pointer}button[aria-pressed=true]{background:#f3c64f;border-color:#f3c64f;color:#0b1a3a;font-weight:600}
 .r{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}label{display:block;margin-top:14px}input{width:100%;max-width:320px;background:#0b1a3a}
+#hd{margin-top:32px;border-top:1.5px solid #3d5386;padding-top:12px}#hl>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px;align-items:end;background:#12234d;border-radius:10px;padding:4px 14px 14px;margin:0 0 10px}#hl input{color-scheme:dark}
 article{background:#12234d;border-radius:10px;padding:16px;margin:0 0 14px;display:flex;gap:16px;flex-wrap:wrap}article.on{outline:2px solid #f3c64f}article>a{flex:0 0 130px}article>div{flex:1 1 260px;min-width:0}
 img{width:130px;height:180px;object-fit:cover;object-position:top;border-radius:6px;background:#fff;display:block}a.f,summary{color:#f3c64f;display:inline-block;padding:8px 14px 8px 0;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;margin:0}:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style></head><body><main><h1>PKCS Fast Track</h1><p class="s">ข้อมูลลูกค้า ใช้ภายในร้านเท่านั้น อย่าส่งต่อลิงก์นี้</p>
 <label for="who">ชื่อคุณ (ใช้บันทึกว่าใครรับเรื่อง)</label><input id="who" maxlength="40" autocomplete="name">
-<div class="r" id="tabs"></div><p id="m" role="status">กำลังโหลด…</p><div id="list"></div></main>
+<div class="r" id="tabs"></div><p id="m" role="status">กำลังโหลด…</p><div id="list"></div>
+<details id="hd"><summary>ตั้งวันหยุดร้าน (แสดงบนหน้าเว็บลูกค้า)</summary><p class="s">วันอาทิตย์ระบบรู้อยู่แล้ว ใส่เฉพาะวันหยุดพิเศษ จะขึ้นบนหน้าเว็บล่วงหน้า 30 วัน และหายไปเองเมื่อพ้นวันหยุด</p><div id="hl"></div><div class="r"><button type="button" id="ha">+ เพิ่มวันหยุด</button><button type="button" id="hs" aria-pressed="true">บันทึกวันหยุด</button></div><p id="hm" role="status"></p></details></main>
 <script>
 const API='https://gvkeymqiqzpxfuilwwbn.supabase.co/functions/v1/brief/team',$=i=>document.getElementById(i),q=new URLSearchParams(location.hash.slice(1)),T=[['new','ยังไม่มีคนรับ'],['accepted','รับเรื่องแล้ว'],['incomplete','ข้อมูลไม่ครบ'],['quote','ส่งต่อเสนอราคา']];
-let D=[],tab='new',busy=false;const focus=+q.get('b');
+let D=[],H=[],tab='new',busy=false;const focus=+q.get('b');
 try{$('who').value=localStorage.getItem('ft-who')||''}catch(e){}
 $('who').onchange=()=>{try{localStorage.setItem('ft-who',$('who').value.trim())}catch(e){}};
 const E=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null&&x!==''));return e};
 const when=t=>t?new Date(t).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-async function call(x){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:q.get('t'),...x})});const j=await r.json();if(!r.ok)throw new Error(j.error);D=j.briefs}
+async function call(x){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:q.get('t'),...x})});const j=await r.json();if(!r.ok)throw new Error(j.error);D=j.briefs;H=j.holidays||[]}
 function draw(){
   $('tabs').replaceChildren(...T.map(([k,t])=>{const b=E('button',{type:'button',onclick:()=>{tab=k;draw()}},`${t} ${D.filter(x=>x.status===k).length}`);b.setAttribute('aria-pressed',k===tab);return b}));
   const l=D.filter(x=>x.status===tab).sort((a,b)=>(b.no===focus)-(a.no===focus)||b.rush-a.rush||b.no-a.no);
@@ -34,5 +36,8 @@ function draw(){
 async function set(b,k){
   if(busy||b.status===k)return;const by=$('who').value.trim();if(!by){$('m').textContent='ใส่ชื่อคุณด้านบนก่อน';$('who').focus();return}
   busy=true;$('m').textContent='กำลังบันทึก…';try{await call({no:b.no,status:k,by});tab=k;draw();$('m').textContent=`บันทึก ${b.code} แล้ว`}catch(e){$('m').textContent='บันทึกไม่สำเร็จ ลองอีกครั้ง'}busy=false}
-call({}).then(()=>{const f=D.find(x=>x.no===focus);if(f)tab=f.status;draw()}).catch(e=>{$('m').textContent=e.message==='expired'?'ลิงก์หมดอายุหรือไม่ถูกต้อง ใช้ลิงก์จากบรีฟใบล่าสุดในกลุ่ม Fast Track':'โหลดไม่สำเร็จ ลองเปิดใหม่อีกครั้ง'});
+function hols(){$('hl').replaceChildren(...H.map((x,i)=>{const F=(k,t,type)=>E('label',{},t,E('input',{type,value:x[k]||'',maxLength:50,oninput:e=>{x[k]=e.target.value}}));return E('div',{},F('from','วันแรก','date'),F('to','วันสุดท้าย','date'),F('th','ชื่อวันหยุด','text'),F('en','ชื่ออังกฤษ (ถ้ามี)','text'),E('button',{type:'button',onclick:()=>{H.splice(i,1);hols()}},'ลบ'))}))}
+$('ha').onclick=()=>{H.push({from:'',to:'',th:'',en:''});hols()};
+$('hs').onclick=async()=>{for(const x of H)if(!x.to)x.to=x.from;if(H.some(x=>!x.from||!x.th.trim()||x.to<x.from)){$('hm').textContent='ใส่ชื่อวันหยุดและวันที่ให้ครบ วันสุดท้ายต้องไม่ก่อนวันแรก';return}$('hm').textContent='กำลังบันทึก…';try{await call({holidays:H});hols();$('hm').textContent='บันทึกแล้ว หน้าเว็บลูกค้าเปลี่ยนตามทันที'}catch(e){$('hm').textContent='บันทึกไม่สำเร็จ ลองอีกครั้ง'}};
+call({}).then(()=>{hols();const f=D.find(x=>x.no===focus);if(f)tab=f.status;draw()}).catch(e=>{$('m').textContent=e.message==='expired'?'ลิงก์หมดอายุหรือไม่ถูกต้อง ใช้ลิงก์จากบรีฟใบล่าสุดในกลุ่ม Fast Track':'โหลดไม่สำเร็จ ลองเปิดใหม่อีกครั้ง'});
 </script></body></html>

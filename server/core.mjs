@@ -7,7 +7,7 @@ const safeEqual = (a, b) => { const h = x => createHash('sha256').update(String(
 const BUCKET = 'briefs';
 const TEAM = 'https://pkcs-brief-2027.vercel.app/team.html';
 export const ORIGINS = ['https://pkcs-brief-2027.vercel.app'];
-const REOPEN = Date.UTC(2027, 0, 4, 1, 30); // 4 ม.ค. 2027 08:30 น.
+const HOLIDAYS = [{ from: '2026-12-26', to: '2027-01-03', th: 'หยุดปีใหม่', en: 'New Year holiday' }];
 const DAY = 86400000;
 export const STATUS = { new: 'ยังไม่มีคนรับ', accepted: 'รับเรื่องแล้ว', incomplete: 'ข้อมูลไม่ครบ', quote: 'ส่งต่อทำใบเสนอราคา' };
 const KIND = { new: 'ลูกค้าใหม่', again: 'ลูกค้าเดิมสั่งเพิ่ม', help: 'ขอคำแนะนำ', track: 'ติดตามออเดอร์' };
@@ -144,10 +144,23 @@ async function notify(db, b, env, fetchImpl, now) {
   } catch (e) { await db.update(b.no, { notified_at: null }); throw e; } // cron จะลองใหม่
 }
 
+// วันหยุดร้าน แก้ได้จากหน้าทีม หน้าเว็บลูกค้าอ่านไปแสดงเอง
+export async function holidays(db) { try { const v = JSON.parse(await db.setting('holidays')); return Array.isArray(v) ? v : HOLIDAYS; } catch { return HOLIDAYS; } }
+const isDay = d => /^20\d\d-\d\d-\d\d$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d);
+function cleanHolidays(v) {
+  if (!Array.isArray(v) || v.length > 30) return null;
+  const out = v.map(x => ({ from: str(x?.from, 10), to: str(x?.to, 10), th: str(x?.th, 50), en: str(x?.en, 50) }));
+  return out.every(x => isDay(x.from) && isDay(x.to) && x.from <= x.to && Date.parse(x.to) - Date.parse(x.from) <= 60 * DAY && x.th) ? out.sort((a, b) => (a.from < b.from ? -1 : 1)) : null;
+}
 // ข้อมูลหน้าทีม
 const pub = (b, urls) => ({ no: b.no, code: codeOf(b), ref: b.ref, status: b.status, tag: tagOf(b).t, kind: KIND[b.kind] || '', name: b.name, org: b.org, phone: b.phone, date: thDay(b.need_date), rush: b.rush, missing: b.missing, body: b.body, replaces: b.replaces ? codeOf({ no: b.replaces }) : '', by: b.handled_by, handledAt: b.handled_at, at: b.confirmed_at, image: urls[b.image_path] || '', files: (b.files || []).map(f => ({ label: f.label, url: urls[f.path] })).filter(f => f.url) });
 export async function team(db, body, env, fetchImpl = fetch, now = Date.now()) {
   if (!teamOk(env, body?.t, now)) return { status: 403, body: { error: 'expired' } };
+  if (body.holidays !== undefined) {
+    const list = cleanHolidays(body.holidays);
+    if (!list) return { status: 400, body: { error: 'bad_request' } };
+    await db.setSetting('holidays', JSON.stringify(list));
+  }
   if (body.no !== undefined) {
     const no = Number(body.no), who = str(body.by, 40);
     if (!Number.isSafeInteger(no) || no < 1 || !['accepted', 'incomplete', 'quote'].includes(body.status) || !who) return { status: 400, body: { error: 'bad_request' } };
@@ -161,21 +174,25 @@ export async function team(db, body, env, fetchImpl = fetch, now = Date.now()) {
   }
   const all = (await db.recent(new Date(now - 90 * DAY).toISOString())).filter(b => b.confirmed_at);
   const urls = await db.sign(all.flatMap(b => [b.image_path, ...(b.files || []).map(f => f.path)]).filter(Boolean), 6 * 3600);
-  return { status: 200, body: { briefs: all.map(b => pub(b, urls)) } };
+  return { status: 200, body: { briefs: all.map(b => pub(b, urls)), holidays: await holidays(db) } };
 }
 
-// เรียกวันละครั้งจากหน้าเว็บบรีฟ เรียกซ้ำได้ไม่มีผลเพิ่ม: ส่งใบที่ค้าง และเช้า 4 ม.ค. ส่งสรุปรวมหนึ่งครั้ง
+// เรียกวันละครั้งจากหน้าเว็บบรีฟ เรียกซ้ำได้ไม่มีผลเพิ่ม: ส่งใบที่ค้าง และเช้าวันแรกหลังวันหยุดยาว ส่งสรุปรวมหนึ่งครั้ง
 export async function cron(db, env, fetchImpl = fetch, now = Date.now()) {
   let sent = 0, summary = false;
   for (const b of await db.unsent()) try { if (await notify(db, b, env, fetchImpl, now)) sent += 1; } catch (e) { console.error('notify', e.message); }
+  // วันนี้เปิด และวันทำการก่อนหน้าคั่นด้วยวันหยุดที่ตั้งไว้
+  const hol = await holidays(db), today = new Date(now + 7 * 3600000).toISOString().slice(0, 10), hit = d => hol.find(x => x.from <= d && d <= x.to), sun = d => new Date(d).getUTCDay() === 0;
+  let backFrom = null;
+  if (!hit(today) && !sun(today)) for (let t = Date.parse(today) - DAY; ; t -= DAY) { const d = new Date(t).toISOString().slice(0, 10); backFrom = hit(d) || null; if (backFrom || !sun(d)) break; }
   const group = await db.setting('group_id');
-  if (group && lineToken(env) && now >= REOPEN - 3600000 && now < REOPEN + 12 * 3600000 && !(await db.setting('reopen_sent'))) {
+  if (group && lineToken(env) && backFrom && await db.setting('reopen_sent') !== today) {
     const live = (await db.recent(new Date(now - 45 * DAY).toISOString())).filter(b => b.confirmed_at), open = live.filter(b => b.status === 'new').sort((a, b) => b.rush - a.rush || a.no - b.no);
-    const L = ['☀️ เปิดร้านวันแรกหลังปีใหม่', '', `📋 บรีฟทั้งหมด ${live.length} ใบ`, `ยังไม่มีคนรับ ${open.length} (ด่วน ${open.filter(b => b.rush).length})`, `ข้อมูลไม่ครบ ${live.filter(b => b.status === 'incomplete').length} · ส่งต่อเสนอราคา ${live.filter(b => b.status === 'quote').length}`];
+    const L = [`☀️ เปิดร้านวันแรกหลัง${backFrom.th}`, '', `📋 บรีฟทั้งหมด ${live.length} ใบ`, `ยังไม่มีคนรับ ${open.length} (ด่วน ${open.filter(b => b.rush).length})`, `ข้อมูลไม่ครบ ${live.filter(b => b.status === 'incomplete').length} · ส่งต่อเสนอราคา ${live.filter(b => b.status === 'quote').length}`];
     if (open.length) L.push('', ...open.slice(0, 15).map(b => `${b.rush ? '🔴' : '•'} ${codeOf(b)} ${b.name || '-'}${b.need_date ? ' · รับ ' + thDay(b.need_date) : ''}`));
     if (open.length > 15) L.push(`และอีก ${open.length - 15} ใบ`);
     L.push('', 'ดูทั้งหมด: ' + teamUrl(env, now));
-    await db.setSetting('reopen_sent', new Date(now).toISOString());
+    await db.setSetting('reopen_sent', today);
     try { await line(env, fetchImpl, 'message/push', { to: group, messages: [{ type: 'text', text: L.join('\n') }] }); summary = true; } catch (e) { await db.setSetting('reopen_sent', ''); throw e; }
   }
   return { sent, summary };
