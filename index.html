@@ -167,7 +167,7 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 <p class="hint" style="margin-top:8px" data-en="If the buttons don’t work, press and hold the picture to save it.">ถ้าปุ่มไม่ทำงาน ให้กดค้างที่รูปแล้วเลือกบันทึก</p></div>
 <pre id="msg"></pre>
 <div class="opts"><button type="button" id="copy" data-en="Copy message">คัดลอกข้อความ</button><button type="button" id="reset" data-en="Start over">เริ่มใหม่</button></div>
-<p id="done" hidden role="status" data-en="Now press send in LINE, then attach the picture summary and your original logo file. If the message box is empty, paste — we’ve tried to copy your brief. On a computer, message @phuketcolourscreen.">กดส่งข้อความใน LINE แล้วแนบใบสรุปที่เป็นรูปและไฟล์โลโก้ต้นฉบับต่อได้เลย ถ้าช่องข้อความว่าง ให้กดคัดลอกข้อความด้านบนแล้วนำไปวาง หากใช้คอมพิวเตอร์ ให้ส่งไปที่ LINE @phuketcolourscreen</p>
+<p id="done" hidden role="status" data-en="Now press send in LINE, then attach the picture summary and your original logo file. If the message box is empty, paste — we’ve tried to copy your brief.">กดส่งข้อความใน LINE แล้วแนบใบสรุปที่เป็นรูปและไฟล์โลโก้ต้นฉบับต่อได้เลย ถ้าช่องข้อความว่าง ให้กดคัดลอกข้อความด้านบนแล้วนำไปวาง</p>
 <p class="hint" data-en="This page does not store your details with us. They reach the shop only when you send them on LINE. Submitting a brief is not a confirmed order.">ข้อมูลจะถึงร้านเมื่อคุณกดส่งใน LINE เท่านั้น การส่งบรีฟยังไม่ใช่การยืนยันสั่งผลิต</p>
 <p><a class="link" style="display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://line.me/R/ti/p/%40phuketcolourscreen" data-en="Add us on LINE: @phuketcolourscreen">เพิ่มเพื่อน LINE @phuketcolourscreen</a></p>
 </fieldset>
@@ -198,6 +198,18 @@ details small{display:block;font-weight:400;color:var(--soft);font-size:14px}
 <div><p style="margin-bottom:10px" data-en="Can’t find your answer? Ask on LINE and we’ll reply from 4 January.">ไม่เจอคำตอบ ถามไว้ทาง LINE ได้ ทีมงานจะตอบตั้งแต่ 4 มกราคม</p><a class="send" id="fask" target="_blank" rel="noopener" data-en="Ask on LINE">ถามทาง LINE</a>
 <p class="hint" style="margin-top:14px">Phuket Colour Screen · LINE @phuketcolourscreen · <a href="tel:+6676355248" style="color:inherit">076-355-248</a></p></div>
 </div></section>
+<style>
+#pc{width:min(520px,calc(100% - 32px));height:fit-content;align-content:start;max-height:calc(100% - 32px);margin:auto;border-radius:12px;background:var(--bg);color:var(--ink);padding:24px;overflow:auto}
+#pc[open]{display:grid;grid-template-rows:none;gap:14px}#pc::backdrop{background:#0c1230cc}
+#pc ol{margin:0;padding-left:22px;display:grid;gap:8px}#pc div{padding:0;flex-wrap:wrap}
+#pc button,#pc a.link{color:var(--act);border-color:var(--act)}
+</style>
+<dialog id="pc" aria-labelledby="pcT"><h2 id="pcT"></h2>
+<ol><li data-en="Go back to your Phuket Colour Screen chat in LINE.">กลับไปที่แชท Phuket Colour Screen ใน LINE</li><li data-en="Click the message box, press Ctrl+V, then send.">คลิกช่องพิมพ์ข้อความ กด Ctrl+V แล้วกดส่ง</li><li id="pcP" data-en="Send your picture summary and original logo file too.">ส่งใบสรุปที่เป็นรูปและไฟล์โลโก้ต้นฉบับตามในแชท</li></ol>
+<div><button type="button" id="pcC" data-en="Copy message again">คัดลอกข้อความอีกครั้ง</button><button type="button" id="pcI" data-en="Copy picture summary">คัดลอกใบสรุปเป็นรูป</button></div>
+<p class="hint" id="pcM" role="status"></p>
+<p class="hint"><a class="link" target="_blank" rel="noopener" href="https://line.me/R/ti/p/%40phuketcolourscreen" data-en="Not friends with us yet? Scan the QR code">ยังไม่ได้เพิ่มเพื่อน เปิด QR ของร้าน</a></p>
+<div><button type="button" id="pcX" data-en="Close">ปิด</button></div></dialog>
 <dialog id="dlg"><div><span id="dn"></span><button type="button" id="dp" aria-label="ก่อนหน้า">‹</button><button type="button" id="dx" aria-label="ถัดไป">›</button><button type="button" id="dc" data-en="Close">ปิด</button></div><div id="dw"><img id="di" alt=""></div></dialog>
 <script src="data.js"></script>
 <script>
@@ -407,7 +419,23 @@ function check(){
 }
 const copy=async()=>{try{await navigator.clipboard.writeText(text());return true}catch(e){const r=document.createRange();r.selectNodeContents($('msg'));const s=getSelection();s.removeAllRanges();s.addRange(r);return false}};
 $('copy').onclick=async()=>{if(!check())return;const ok=await copy();$('copy').textContent=ok?L('คัดลอกแล้ว','Copied'):L('เลือกข้อความให้แล้ว กดคัดลอกได้เลย','Text selected, copy it now');setTimeout(()=>$('copy').textContent=$('copy').dataset[S.lang],2500)};
-$('send').addEventListener('click',e=>{if(!check()){e.preventDefault();return}copy();$('done').hidden=false});
+// LINE's chat links only work on phones; on a computer the customer pastes the message instead
+const phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
+if(phone&&!framed)for(const i of['send','fask'])$(i).removeAttribute('target');
+let pcText='';
+const put=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;($('pc').open?$('pc'):document.body).append(a);a.select();let k=false;try{k=document.execCommand('copy')}catch(_){}a.remove();return k}};
+const pcTitle=k=>$('pcT').textContent=k?L('คัดลอกข้อความแล้ว','Message copied'):L('กดคัดลอกข้อความด้านล่าง','Copy the message below');
+async function onPc(t,brief){pcText=t;$('pcM').textContent='';$('pcP').hidden=$('pcI').hidden=!brief;const k=await put(t);pcTitle(k);$('pc').showModal()}
+$('pcC').onclick=async()=>{const k=await put(pcText);pcTitle(k);$('pcM').textContent=k?L('คัดลอกแล้ว','Copied'):L('คัดลอกไม่ได้ ใช้ปุ่มคัดลอกข้อความในหน้าหลักแทน','Couldn’t copy. Use Copy message on the page instead.')};
+$('pcI').onclick=async()=>{
+  $('pcM').textContent=L('กำลังสร้างใบสรุป…','Making the summary…');
+  try{const b=summary().then(c=>new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(),'image/png')));await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);$('pcM').textContent=L('คัดลอกรูปแล้ว กลับไปที่แชท กด Ctrl+V แล้วส่ง','Picture copied. Go to the chat, press Ctrl+V and send.')}
+  catch(e){$('pcM').textContent=L('คัดลอกรูปไม่ได้ ปิดหน้าต่างนี้แล้วกด "สร้างใบสรุปเป็นรูป" เพื่อบันทึกแทน','Couldn’t copy the picture. Close this and use “Make a picture summary” to save it.')}
+};
+$('pcX').onclick=()=>$('pc').close();
+$('send').addEventListener('click',e=>{if(!check()){e.preventDefault();return}$('done').hidden=false;if(phone)copy();else{e.preventDefault();onPc(text(),true)}});
+$('fask').addEventListener('click',e=>{if(!phone){e.preventDefault();onPc(askText(),false)}});
 // rough sketch
 const PEN=[['#11183a','ดำ','Black'],['#d0212b','แดง','Red'],['#1f3fd6','น้ำเงิน','Blue'],['#13804a','เขียว','Green'],['#f0a500','เหลือง','Yellow']];
 let pen=0,cur=null;const cx=$('sk').getContext('2d');
@@ -497,14 +525,14 @@ const faqOf=p=>{
   return o;
 };
 const det=(a,tag)=>`<details><summary>${tag?`<small>${esc(tag)}</small>`:''}${esc(a[0])}</summary><p>${esc(a[1])}</p></details>`;
-let fpid='',flast='';
+let fpid='',flast='';const askText=()=>'❓ สอบถามเรื่อง '+PM[fpid].th+'\nคำถาม: ';
 function faq(){
   if(it().p!==flast)fpid=flast=it().p;
   const p=PM[fpid];
   $('fp').innerHTML=G.map(g=>`<optgroup label="${L(g[1],g[2])}">${P.filter(q=>q.g===g[0]).map(q=>`<option value="${q.id}">${L(q.th,q.en)}</option>`).join('')}</optgroup>`).join('');$('fp').value=fpid;
   $('fpl').innerHTML=faqOf(p).map(a=>det(a)).join('');
   $('fgl').innerHTML=GQ.map(q=>det(L([q[0],q[1]],[q[2],q[3]]))).join('');
-  $('fask').href=`https://line.me/R/oaMessage/${OA}/?${encodeURIComponent('❓ สอบถามเรื่อง '+p.th+'\nคำถาม: ')}`;
+  $('fask').href=`https://line.me/R/oaMessage/${OA}/?${encodeURIComponent(askText())}`;
   search();
 }
 function search(){
