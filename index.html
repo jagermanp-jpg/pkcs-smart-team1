@@ -188,6 +188,7 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 <h2 data-en="Our work">ผลงานของเรา</h2>
 <p data-en="Tap a picture to enlarge it. See something you like? Add it to your brief.">แตะรูปเพื่อขยาย ชอบแบบไหนกดเลือกใส่ในบรีฟได้เลย</p>
 <div class="opts" id="wf"></div><div id="wg"></div>
+<div class="opts" style="justify-content:center"><button type="button" id="wm" style="border-color:var(--gold);color:var(--gold);font-weight:600;min-width:220px;text-align:center"></button></div>
 <p id="wn" role="status"></p>
 </div></section>
 <style>
@@ -236,7 +237,7 @@ const POS=[['left','อกซ้าย','Left chest'],['mid','กลางอก
 const TECH=[['any','ให้ร้านแนะนำ','Recommend for me'],['silk','ซิลค์สกรีน','Silk screen'],['dft','สกรีน DFT','DFT print'],['emb','งานปัก','Embroidery'],['sub','พิมพ์ลายทั้งตัว','Full print']];
 const UNIT=[['ตัว','pcs'],['ใบ','pcs'],['ผืน','pcs'],['คัน','pcs']];
 const PM=Object.fromEntries(P.map(p=>[p.id,p]));
-const mkItem=id=>({p:id,color:0,trim:-1,txt:'',opt:{},tech:id==='sub'||id==='bas'||id==='blan'?'sub':'any',pos:'left',sizes:{},approx:'',budget:''});
+const mkItem=id=>({p:id,color:0,trim:-1,txt:'',opt:{},tech:['sub','bas','blan','shorts','pillow'].includes(id)?'sub':'any',pos:'left',sizes:{},approx:'',budget:''});
 const item=()=>({...mkItem('polo-tk'),color:6});
 const fresh=()=>({lang:'th',kind:'new',cur:0,items:[item()],id:Math.random().toString(36).slice(2,6).toUpperCase(),name:'',org:'',phone:'',date:'',note:'',want:'',people:'',cash:'',word:'',use:0,sk:[],like:[]});
 let S,logo='';
@@ -518,15 +519,17 @@ async function summary(){
   return c;
 }
 // finished work
-let wk='all';
+let wk='all',wm=12;
 function work(){
   const cats=[['all','ทั้งหมด','All'],...GC.filter(c=>GAL.some(g=>g[2]===c[0]))];
   $('wf').innerHTML=cats.map(c=>`<button type="button" data-k="${c[0]}" aria-pressed="${c[0]===wk}">${L(c[1],c[2])}</button>`).join('');
-  $('wg').innerHTML=GAL.map((g,i)=>wk==='all'||g[2]===wk?`<figure><button type="button" class="im" data-i="${i}" aria-label="${L('ขยายรูป','Enlarge')} ${g[0]}"><img loading="lazy" src="${g[1]}" alt="${L(g[3],g[4])}"></button><figcaption><span>${L(g[3],g[4])}</span><button type="button" class="pick" data-i="${i}" aria-pressed="${S.like.includes(g[0])}">${S.like.includes(g[0])?L('เลือกแล้ว','Added'):L('ชอบแบบนี้ ใส่ในบรีฟ','Add to my brief')}</button></figcaption></figure>`:'').join('');
+  const all=GAL.map((g,i)=>[g,i]).filter(x=>wk==='all'||x[0][2]===wk);$('wm').hidden=all.length<=wm;$('wm').textContent=L(`ดูเพิ่ม (เหลืออีก ${all.length-wm})`,`Show more (${all.length-wm} left)`);
+  $('wg').innerHTML=all.slice(0,wm).map(([g,i])=>`<figure><button type="button" class="im" data-i="${i}" aria-label="${L('ขยายรูป','Enlarge')} ${g[0]}"><img loading="lazy" src="${g[1]}" alt="${L(g[3],g[4])}"></button><figcaption><span>${L(g[3],g[4])}</span><button type="button" class="pick" data-i="${i}" aria-pressed="${S.like.includes(g[0])}">${S.like.includes(g[0])?L('เลือกแล้ว','Added'):L('ชอบแบบนี้ ใส่ในบรีฟ','Add to my brief')}</button></figcaption></figure>`).join('');
   $('wn').textContent=S.like.length?L(`เลือกไว้ ${S.like.length} แบบ จะแสดงในใบสรุป`,`${S.like.length} added, shown in your summary`):'';
 }
-$('wf').onclick=e=>{const b=e.target.closest('button');if(b){wk=b.dataset.k;work()}};
-$('wg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,c=GAL[i][0];if(b.classList.contains('im')){zoom(i,GAL.map(g=>[g[1],L(g[3],g[4])]));return}
+$('wm').onclick=()=>{wm+=24;work()};
+$('wf').onclick=e=>{const b=e.target.closest('button');if(b){wk=b.dataset.k;wm=12;work()}};
+$('wg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,c=GAL[i][0];if(b.classList.contains('im')){const l=GAL.filter(g=>wk==='all'||g[2]===wk);zoom(l.indexOf(GAL[i]),l.map(g=>[g[1],L(g[3],g[4])]));return}
   if(S.like.includes(c))S.like=S.like.filter(x=>x!==c);else if(S.like.length<4)S.like.push(c);else{$('wn').textContent=L('เลือกได้ไม่เกิน 4 แบบ','You can add up to 4');return}
   work();live()};
 let sumFile=null;
@@ -551,7 +554,7 @@ const faqOf=p=>{
   else if(wear({p:p.id}))o.push([L('มีไซส์อะไรบ้าง','Which sizes are there?'),L('บอกไซส์และจำนวนที่ต้องการในช่องรายละเอียดเพิ่มเติม ทีมงานจะยืนยันไซส์ที่มีให้','Tell us the sizes and quantities in the notes and we’ll confirm what is available.')]);
   for(const q of p.opt||[])if(!q.moq&&!/^แพตเทิร์น|^พิมพ์/.test(q.th))o.push([L(`${q.th}มีอะไรให้เลือก`,`${q.en}: what are the options?`),q.v.map(v=>L(v[0],v[1])).join(', ')]);
   if(!has('minimum'))o.push([L('สั่งขั้นต่ำเท่าไร','What is the minimum order?'),p.moq?L(`ขั้นต่ำ ${p.moq} ${u}`,`${p.moq} pieces.`):L('ใส่จำนวนที่ต้องการในบรีฟได้เลย ทีมงานจะยืนยันสต็อกและขั้นต่ำให้หลังเปิดร้าน','Enter the quantity you need. We’ll confirm stock and any minimum after we reopen.')]);
-  o.push([L('ใส่โลโก้ได้ไหม','Can you add my logo?'),p.g==='sport'||p.id==='blan'?L('ได้ พิมพ์โลโก้รวมไปกับลายได้เลย','Yes, it is printed as part of the design.'):L('ส่งโลโก้มากับบรีฟได้ ทีมงานจะแนะนำวิธีที่เหมาะกับสินค้า จำนวน และลายของคุณ เช่น ซิลค์สกรีน DFT หรืองานปัก','Send your logo with the brief. We’ll recommend the right method, such as silk screen, DFT or embroidery, for the product, quantity and design.')]);
+  o.push([L('ใส่โลโก้ได้ไหม','Can you add my logo?'),p.g==='sport'||p.id==='blan'||p.id==='pillow'?L('ได้ พิมพ์โลโก้รวมไปกับลายได้เลย','Yes, it is printed as part of the design.'):L('ส่งโลโก้มากับบรีฟได้ ทีมงานจะแนะนำวิธีที่เหมาะกับสินค้า จำนวน และลายของคุณ เช่น ซิลค์สกรีน DFT หรืองานปัก','Send your logo with the brief. We’ll recommend the right method, such as silk screen, DFT or embroidery, for the product, quantity and design.')]);
   o.push([L('ราคาเท่าไร','How much is it?'),L('เลือกสี ไซส์ และจำนวนในบรีฟ ทีมงานจะส่งใบเสนอราคาตั้งแต่ 4 มกราคม','Choose the colour, sizes and quantity in the brief. We’ll send a quote from 4 January.')]);
   return o;
 };
