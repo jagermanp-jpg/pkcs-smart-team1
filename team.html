@@ -1,0 +1,38 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>PKCS Fast Track</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px 16px 60px;background:#07122b;color:#fff;font:16px/1.6 Anuphan,system-ui,"Noto Sans Thai",Thonburi,sans-serif}main{max-width:900px;margin:auto}
+h1{color:#f3c64f;font-size:26px;margin:0}h2{font-size:19px;margin:0}p{margin:4px 0;overflow-wrap:anywhere}.s{color:#b9c4e4;font-size:14px}
+button,input{font:inherit;min-height:44px;border-radius:8px;border:1.5px solid #5e74ad;background:none;color:#fff;padding:0 14px}button{cursor:pointer}button[aria-pressed=true]{background:#f3c64f;border-color:#f3c64f;color:#0b1a3a;font-weight:600}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}label{display:block;margin-top:14px}input{width:100%;max-width:320px;background:#0b1a3a}
+article{background:#12234d;border-radius:10px;padding:16px;margin:0 0 14px;display:flex;gap:16px;flex-wrap:wrap}article.on{outline:2px solid #f3c64f}article>a{flex:0 0 130px}article>div{flex:1 1 260px;min-width:0}
+img{width:130px;height:180px;object-fit:cover;object-position:top;border-radius:6px;background:#fff;display:block}a.f,summary{color:#f3c64f;display:inline-block;padding:8px 14px 8px 0;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;margin:0}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style></head><body><main><h1>PKCS Fast Track</h1><p class="s">ข้อมูลลูกค้า ใช้ภายในร้านเท่านั้น อย่าส่งต่อลิงก์นี้</p>
+<label for="who">ชื่อคุณ (ใช้บันทึกว่าใครรับเรื่อง)</label><input id="who" maxlength="40" autocomplete="name">
+<div class="r" id="tabs"></div><p id="m" role="status">กำลังโหลด…</p><div id="list"></div></main>
+<script>
+const API='https://gvkeymqiqzpxfuilwwbn.supabase.co/functions/v1/brief/team',$=i=>document.getElementById(i),q=new URLSearchParams(location.hash.slice(1)),T=[['new','ยังไม่มีคนรับ'],['accepted','รับเรื่องแล้ว'],['incomplete','ข้อมูลไม่ครบ'],['quote','ส่งต่อเสนอราคา']];
+let D=[],tab='new',busy=false;const focus=+q.get('b');
+try{$('who').value=localStorage.getItem('ft-who')||''}catch(e){}
+$('who').onchange=()=>{try{localStorage.setItem('ft-who',$('who').value.trim())}catch(e){}};
+const E=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null&&x!==''));return e};
+const when=t=>t?new Date(t).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+async function call(x){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:q.get('t'),...x})});const j=await r.json();if(!r.ok)throw new Error(j.error);D=j.briefs}
+function draw(){
+  $('tabs').replaceChildren(...T.map(([k,t])=>{const b=E('button',{type:'button',onclick:()=>{tab=k;draw()}},`${t} ${D.filter(x=>x.status===k).length}`);b.setAttribute('aria-pressed',k===tab);return b}));
+  const l=D.filter(x=>x.status===tab).sort((a,b)=>(b.no===focus)-(a.no===focus)||b.rush-a.rush||b.no-a.no);
+  $('m').textContent=l.length?'':'ไม่มีบรีฟในช่องนี้';
+  $('list').replaceChildren(...l.map(b=>E('article',{className:b.no===focus?'on':''},
+    b.image?E('a',{href:b.image,target:'_blank',rel:'noopener'},E('img',{src:b.image,alt:'ใบสรุป '+b.code,loading:'lazy'})):'',
+    E('div',{},E('h2',{},`${b.code} · ${b.name||'-'}`),E('p',{},`${b.tag} · #${b.ref}`),E('p',{},[b.kind,b.org].filter(Boolean).join(' · ')),
+      b.phone?E('a',{className:'f',href:'tel:'+b.phone.replace(/[^\d+]/g,'')},'โทร '+b.phone):'',E('p',{},'ต้องการรับ: '+b.date),
+      b.missing.length?E('p',{},'ยังขาด: '+b.missing.join(', ')):'',b.replaces?E('p',{},'ฉบับแก้ไขของ '+b.replaces):'',
+      ...b.files.map(f=>E('a',{className:'f',href:f.url,target:'_blank',rel:'noopener'},'เปิด'+f.label)),
+      E('details',{},E('summary',{},'ข้อความเต็ม'),E('pre',{},b.body)),
+      E('div',{className:'r'},...T.slice(1).map(([k,t])=>{const x=E('button',{type:'button',onclick:()=>set(b,k)},t);x.setAttribute('aria-pressed',b.status===k);return x})),
+      E('p',{className:'s'},`เข้ามา ${when(b.at)}${b.by?` · ล่าสุด ${b.by} ${when(b.handledAt)}`:''}`)))));
+}
+async function set(b,k){
+  if(busy||b.status===k)return;const by=$('who').value.trim();if(!by){$('m').textContent='ใส่ชื่อคุณด้านบนก่อน';$('who').focus();return}
+  busy=true;$('m').textContent='กำลังบันทึก…';try{await call({no:b.no,status:k,by});tab=k;draw();$('m').textContent=`บันทึก ${b.code} แล้ว`}catch(e){$('m').textContent='บันทึกไม่สำเร็จ ลองอีกครั้ง'}busy=false}
+call({}).then(()=>{const f=D.find(x=>x.no===focus);if(f)tab=f.status;draw()}).catch(e=>{$('m').textContent=e.message==='expired'?'ลิงก์หมดอายุหรือไม่ถูกต้อง ใช้ลิงก์จากบรีฟใบล่าสุดในกลุ่ม Fast Track':'โหลดไม่สำเร็จ ลองเปิดใหม่อีกครั้ง'});
+</script></body></html>

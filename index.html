@@ -161,14 +161,14 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 <h2 data-en="Check, then send on LINE">ตรวจแล้วส่งทาง LINE</h2>
 <p id="miss" class="hint" style="font-size:15px"></p>
 <div><button type="button" class="send" id="sum" style="border:0;background:#fff" data-en="Make a picture summary">สร้างใบสรุปเป็นรูป</button>
-<p class="hint" style="margin-top:8px" data-en="Keep a copy, and send it in the LINE chat with your brief so we both work from the same page.">เก็บไว้ 1 ใบ และส่งในแชท LINE พร้อมบรีฟ ทั้งคุณและร้านจะเห็นข้อมูลตรงกัน</p></div>
+<p class="hint" style="margin-top:8px" data-en="Save a copy for yourself. The shop gets the same one when you send your brief.">บันทึกไว้เป็นของคุณ 1 ใบ ร้านจะได้รับใบเดียวกันเมื่อคุณส่งบรีฟ</p></div>
 <div id="sumBox" hidden><img id="sumImg" alt="ใบสรุปความต้องการ" style="width:100%;border:1.5px solid var(--line);border-radius:8px;display:block">
 <div class="opts" style="margin-top:10px"><button type="button" id="share" data-en="Share picture">แชร์รูป</button><a id="dl" class="send" style="min-height:46px" data-en="Save picture">บันทึกรูป</a></div>
 <p class="hint" style="margin-top:8px" data-en="If the buttons don’t work, press and hold the picture to save it.">ถ้าปุ่มไม่ทำงาน ให้กดค้างที่รูปแล้วเลือกบันทึก</p></div>
 <pre id="msg"></pre>
 <div class="opts"><button type="button" id="copy" data-en="Copy message">คัดลอกข้อความ</button><button type="button" id="reset" data-en="Start over">เริ่มใหม่</button></div>
 <p id="done" hidden role="status" data-en="Now press send in LINE, then attach the picture summary and your original logo file. If the message box is empty, paste — we’ve tried to copy your brief.">กดส่งข้อความใน LINE แล้วแนบใบสรุปที่เป็นรูปและไฟล์โลโก้ต้นฉบับต่อได้เลย ถ้าช่องข้อความว่าง ให้กดคัดลอกข้อความด้านบนแล้วนำไปวาง</p>
-<p class="hint" data-en="This page does not store your details with us. They reach the shop only when you send them on LINE. Submitting a brief is not a confirmed order.">ข้อมูลจะถึงร้านเมื่อคุณกดส่งใน LINE เท่านั้น การส่งบรีฟยังไม่ใช่การยืนยันสั่งผลิต</p>
+<p class="hint" data-en="When you press Send on LINE, Phuket Colour Screen stores the contact details, pictures and logo in this brief to prepare your quote and reply to you. To have them deleted, tell us on LINE. Submitting a brief is not a confirmed order.">เมื่อกดส่งทาง LINE ร้าน Phuket Colour Screen จะเก็บข้อมูลติดต่อ รูป และโลโก้ในบรีฟนี้ เพื่อทำใบเสนอราคาและติดต่อกลับ ถ้าต้องการให้ลบ แจ้งได้ทาง LINE การส่งบรีฟยังไม่ใช่การยืนยันสั่งผลิต</p>
 <p><a class="link" style="display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://line.me/R/ti/p/%40phuketcolourscreen" data-en="Add us on LINE: @phuketcolourscreen">เพิ่มเพื่อน LINE @phuketcolourscreen</a></p>
 </fieldset>
 </form>
@@ -215,9 +215,9 @@ details small{display:block;font-weight:400;color:var(--soft);font-size:14px}
 <p class="hint" style="margin-top:14px">Phuket Colour Screen · LINE @phuketcolourscreen · <a href="tel:+6676355248" style="color:inherit">076-355-248</a></p></div>
 </div></section>
 <style>
-#pc{width:min(520px,calc(100% - 32px));height:fit-content;align-content:start;max-height:calc(100% - 32px);margin:auto;border-radius:12px;background:var(--bg);color:var(--ink);padding:24px;overflow:auto}
-#pc[open]{display:grid;grid-template-rows:none;gap:14px}#pc::backdrop{background:#0c1230cc}
-#pc ol{margin:0;padding-left:22px;display:grid;gap:8px}#pc div{padding:0;flex-wrap:wrap}
+#pc,#go{width:min(520px,calc(100% - 32px));height:fit-content;align-content:start;max-height:calc(100% - 32px);margin:auto;border-radius:12px;background:var(--bg);color:var(--ink);padding:24px;overflow:auto}
+#pc[open],#go[open]{display:grid;grid-template-rows:none;gap:14px}#pc::backdrop,#go::backdrop{background:#0c1230cc}
+#pc ol{margin:0;padding-left:22px;display:grid;gap:8px}#pc div,#go div{padding:0;flex-wrap:wrap}
 #pc button,#pc a.link{color:var(--act);border-color:var(--act)}
 </style>
 <dialog id="pc" aria-labelledby="pcT"><h2 id="pcT"></h2>
@@ -226,6 +226,7 @@ details small{display:block;font-weight:400;color:var(--soft);font-size:14px}
 <p class="hint" id="pcM" role="status"></p>
 <p class="hint"><a class="link" target="_blank" rel="noopener" href="https://line.me/R/ti/p/%40phuketcolourscreen" data-en="Not friends with us yet? Scan the QR code">ยังไม่ได้เพิ่มเพื่อน เปิด QR ของร้าน</a></p>
 <div><button type="button" id="pcX" data-en="Close">ปิด</button></div></dialog>
+<dialog id="go" aria-labelledby="goT"><h2 id="goT" role="status"></h2><p id="goP"></p><a class="send" id="goA" target="_blank" rel="noopener" data-en="Open LINE">เปิด LINE</a><div><button type="button" id="goX" style="color:var(--act);border-color:var(--act)" data-en="Close">ปิด</button></div></dialog>
 <dialog id="dlg"><div><span id="dn"></span><button type="button" id="dp" aria-label="ก่อนหน้า">‹</button><button type="button" id="dx" aria-label="ถัดไป">›</button><button type="button" id="dc" data-en="Close">ปิด</button></div><div id="dw"><img id="di" alt=""></div></dialog>
 <script src="data.js"></script>
 <script>
@@ -239,8 +240,9 @@ const UNIT=[['ตัว','pcs'],['ใบ','pcs'],['ผืน','pcs'],['คัน
 const PM=Object.fromEntries(P.map(p=>[p.id,p]));
 const mkItem=id=>({p:id,color:0,trim:-1,txt:'',opt:{},tech:['sub','bas','blan','shorts','pillow'].includes(id)?'sub':'any',pos:'left',sizes:{},approx:'',budget:''});
 const item=()=>({...mkItem('polo-tk'),color:6});
-const fresh=()=>({lang:'th',kind:'new',cur:0,items:[item()],id:Math.random().toString(36).slice(2,6).toUpperCase(),name:'',org:'',phone:'',date:'',note:'',want:'',people:'',cash:'',word:'',use:0,sk:[],like:[]});
-let S,logo='';
+const fresh=()=>({lang:'th',kind:'new',cur:0,items:[item()],id:Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0'),key:[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''),name:'',org:'',phone:'',date:'',note:'',want:'',people:'',cash:'',word:'',use:0,sk:[],like:[]});
+let S,logo='',code='';
+const API='https://gvkeymqiqzpxfuilwwbn.supabase.co/functions/v1/brief';
 const FIELDS=['name','org','phone','date','note','want','people','cash','word'];
 const USE=[['0','โรงแรม / รีสอร์ต','Hotel / resort'],['1','ร้านอาหาร / คาเฟ่','Restaurant / café'],['2','บริษัท / สำนักงาน','Company / office'],['3','ทีมกีฬา / กิจกรรม','Sports team / event'],['4','ช่าง / โรงงาน','Workshop / factory'],['5','โรงเรียน / หน่วยงาน','School / organisation'],['6','ของแจก / ของขวัญ','Giveaways / gifts'],['7','อื่น ๆ','Other']];
 const L=(th,en)=>S.lang==='en'?en:th;
@@ -363,7 +365,7 @@ function text(){
   const track=S.kind==='track',o=[];
   o.push(rush()?'🔴 งานด่วน · ขอใบเสนอราคา':{new:'🟢 ลูกค้าใหม่ · ขอใบเสนอราคา',again:'🔵 ลูกค้าเดิม สั่งเพิ่ม · ขอใบเสนอราคา',help:'🟢 ลูกค้าใหม่ · ขอคำแนะนำ + ขอใบเสนอราคา',track:'🟡 ติดตามออเดอร์เดิม'}[S.kind]);
   if(rush()&&S.kind==='again')o.push('(ลูกค้าเดิม สั่งเพิ่ม)');
-  o.push('PKCS EXPRESS BRIEF 2027 #'+S.id,'');
+  o.push('PKCS EXPRESS BRIEF 2027 #'+(code?code+'-':'')+S.id,'');
   o.push('ชื่อ: '+(S.name.trim()||'-'));
   if(S.org.trim())o.push('บริษัท/โรงแรม: '+S.org.trim());
   if(S.phone.trim())o.push('โทร: '+S.phone.trim());
@@ -376,13 +378,14 @@ function text(){
   }
   if(!track&&S.word.trim())o.push('','ข้อความบนสินค้า: '+S.word.trim());
   if(!track&&S.like.length)o.push('','ผลงานที่ชอบ: '+S.like.map(c=>{const g=GAL.find(x=>x[0]===c);return c+' '+g[3]}).join(', '));
-  if(!track&&(S.sk.length||refs.length||logo))o.push('','📎 จะส่งในแชท: ใบสรุปเป็นรูป'+(S.sk.length?' (มีแบบร่าง)':'')+(refs.length?` + รูปอ้างอิง ${refs.length}`:'')+(logo?' + ไฟล์โลโก้':''));
+  if(code){if(logo&&!track)o.push('','📎 จะส่งไฟล์โลโก้ต้นฉบับในแชทนี้')}
+  else if(!track&&(S.sk.length||refs.length||logo))o.push('','📎 จะส่งในแชท: ใบสรุปเป็นรูป'+(S.sk.length?' (มีแบบร่าง)':'')+(refs.length?` + รูปอ้างอิง ${refs.length}`:'')+(logo?' + ไฟล์โลโก้':''));
   if(missing(1).length)o.push('','ยังขาด: '+missing(1).join(', '));
   if(S.note.trim())o.push('',(track?'รายละเอียด: ':'หมายเหตุ: ')+S.note.trim());
   if(S.lang==='en')o.push('','(Customer prefers English)');
   return o.join('\n');
 }
-function stale(){$('sumBox').hidden=true}
+function stale(){$('sumBox').hidden=true;code=''}
 function save(){stale();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)}
 function draw(){
   document.documentElement.lang=S.lang;
@@ -441,11 +444,11 @@ $('copy').onclick=async()=>{if(!check())return;const ok=await copy();$('copy').t
 // LINE's chat links only work on phones; on a computer the customer pastes the message instead
 const phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
-if(phone&&!framed)for(const i of['send','fask'])$(i).removeAttribute('target');
+if(phone&&!framed)for(const i of['send','fask','goA'])$(i).removeAttribute('target');
 let pcText='';
 const put=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;($('pc').open?$('pc'):document.body).append(a);a.select();let k=false;try{k=document.execCommand('copy')}catch(_){}a.remove();return k}};
 const pcTitle=k=>$('pcT').textContent=k?L('คัดลอกข้อความแล้ว','Message copied'):L('กดคัดลอกข้อความด้านล่าง','Copy the message below');
-async function onPc(t,brief){pcText=t;$('pcM').textContent='';$('pcP').hidden=$('pcI').hidden=!brief;const k=await put(t);pcTitle(k);$('pc').showModal()}
+async function onPc(t,brief,sent){pcText=t;$('pcM').textContent=sent?L(`เลขบรีฟของคุณ ${code} · ใบสรุปเป็นรูปส่งให้ร้านแล้ว`,`Your brief number is ${code}. The shop already has your picture summary.`):'';$('pcP').hidden=!brief;$('pcI').hidden=!brief||sent;$('pcP').textContent=sent?L('ถ้ามีไฟล์โลโก้ต้นฉบับ ส่งตามในแชท','If you have the original logo file, send it in the chat too.'):$('pcP').dataset[S.lang];const k=await put(t);pcTitle(k);$('pc').showModal()}
 $('pcC').onclick=async()=>{const k=await put(pcText);pcTitle(k);$('pcM').textContent=k?L('คัดลอกแล้ว','Copied'):L('คัดลอกไม่ได้ ใช้ปุ่มคัดลอกข้อความในหน้าหลักแทน','Couldn’t copy. Use Copy message on the page instead.')};
 $('pcI').onclick=async()=>{
   $('pcM').textContent=L('กำลังสร้างใบสรุป…','Making the summary…');
@@ -453,7 +456,38 @@ $('pcI').onclick=async()=>{
   catch(e){$('pcM').textContent=L('คัดลอกรูปไม่ได้ ปิดหน้าต่างนี้แล้วกด "สร้างใบสรุปเป็นรูป" เพื่อบันทึกแทน','Couldn’t copy the picture. Close this and use “Make a picture summary” to save it.')}
 };
 $('pcX').onclick=()=>$('pc').close();
-$('send').addEventListener('click',e=>{if(!check()){e.preventDefault();return}$('done').hidden=false;if(phone)copy();else{e.preventDefault();onPc(text(),true)}});
+// The shop gets the picture summary by itself; the number that comes back goes into the LINE message.
+// If that fails, the customer still sends the text on LINE as before.
+const asJpg=async(c,max)=>{for(let q=.86;;q-=.12){const u=c.toDataURL('image/jpeg',q);if(u.length<max||q<.4)return u}};
+const small=async u=>{if(u.length<900000&&/^data:image\/(png|jpeg|webp)/.test(u))return u;const m=await load(u);if(!m)return'';const k=Math.min(1,1400/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.max(1,m.width*k);c.height=Math.max(1,m.height*k);const g=c.getContext('2d');g.fillStyle='#ccd2e3';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);return asJpg(c,1200000)};
+let sending=false;
+async function deliver(){
+  if(code)return true;
+  const was=JSON.stringify(S),ac=new AbortController(),t=setTimeout(()=>ac.abort(),25000);
+  try{
+    const image=await asJpg(await summary(),1200000),files=[];
+    if(S.kind!=='track'){if(logo)files.push({label:'logo',data:await small(logo)});for(const d of refs)files.push({label:'ref',data:await small(d)})}
+    const res=await fetch(API,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({key:S.key,ref:S.id,kind:S.kind,name:S.name,org:S.org,phone:S.phone,date:S.kind==='track'?'':S.date,rush:rush(),missing:missing(1),text:text(),image,files})});
+    const j=await res.json();if(!res.ok||!/^PK-\d+$/.test(j.code)||was!==JSON.stringify(S))throw new Error(j.error||'changed');
+    code=j.code;return true;
+  }catch(e){console.warn('brief',e);return false}finally{clearTimeout(t)}
+}
+const oaLink=()=>`https://line.me/R/oaMessage/${OA}/?${encodeURIComponent(text())}`;
+$('send').addEventListener('click',async e=>{
+  e.preventDefault();if(sending||!check())return;
+  sending=true;$('send').setAttribute('aria-disabled','true');
+  $('goT').textContent=L('กำลังเตรียมบรีฟ…','Preparing your brief…');$('goP').textContent=L('รอสักครู่ อย่าเพิ่งปิดหน้านี้','One moment, please keep this page open.');$('goA').hidden=$('goX').hidden=true;$('go').showModal();
+  const ok=await deliver();sending=false;$('send').removeAttribute('aria-disabled');
+  const m=text();$('msg').textContent=m;$('send').href=oaLink();$('done').hidden=false;
+  $('done').textContent=ok?L('เหลืออีกขั้นเดียว กดส่งข้อความใน LINE เพื่อให้เราติดต่อกลับในแชทของคุณได้ ใบสรุปเป็นรูปส่งให้ร้านแล้ว ถ้ามีไฟล์โลโก้ต้นฉบับ แนบต่อในแชทได้เลย','One last step: press send in LINE so we can reply in your chat. The shop already has your picture summary. If you have the original logo file, attach it in the chat.'):$('done').dataset[S.lang];
+  if(!phone){$('go').close();return onPc(m,true,ok)}
+  put(m);
+  $('goT').textContent=ok?L(`บรีฟ ${code} พร้อมส่ง`,`Brief ${code} is ready`):L('พร้อมส่งทาง LINE','Ready to send on LINE');
+  $('goP').textContent=ok?L('ร้านได้รับบรีฟแล้ว เปิด LINE แล้วกดส่งข้อความ เพื่อให้เราติดต่อกลับในแชทของคุณได้ ร้านเปิดวันที่ 4 มกราคม','The shop has your brief. Open LINE and send the message so we can reply in your chat. We reopen on 4 January.'):L('เปิด LINE กดส่งข้อความ แล้วแนบใบสรุปที่เป็นรูปและไฟล์โลโก้ต่อในแชท','Open LINE, send the message, then attach your picture summary and logo file in the chat.');
+  $('goA').href=oaLink();$('goA').hidden=$('goX').hidden=false;$('goA').focus();
+  if(/ Line\//.test(navigator.userAgent)&&!framed)location.href=oaLink();
+});
+$('goX').onclick=()=>$('go').close();$('go').addEventListener('cancel',e=>{if(sending)e.preventDefault()});
 $('fask').addEventListener('click',e=>{if(!phone){e.preventDefault();onPc(askText(),false)}});
 // rough sketch
 const PEN=[['#11183a','ดำ','Black'],['#d0212b','แดง','Red'],['#1f3fd6','น้ำเงิน','Blue'],['#13804a','เขียว','Green'],['#f0a500','เหลือง','Yellow']];

@@ -1,0 +1,1 @@
+{"crons":[{"path":"/api/cron","schedule":"30 1 * * *"}],"headers":[{"source":"/team.html","headers":[{"key":"X-Robots-Tag","value":"noindex"},{"key":"Referrer-Policy","value":"no-referrer"}]}]}
