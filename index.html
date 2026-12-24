@@ -671,6 +671,8 @@ const start=d=>{
   draw();
 };
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+// Links from the shop site: ?g=polo opens a product group, ?lang=en picks the language
+{const u=new URLSearchParams(location.search),go=u.get('g'),x=P.find(p=>p.g===go);if(S&&(x||['th','en'].includes(u.get('lang')))){if(['th','en'].includes(u.get('lang')))S.lang=u.get('lang');if(x){if(S.kind==='track'||S.kind==='help')S.kind='new';if(pr(it()).g!==go){if(qty(it())&&S.items.length<6){S.items.push(mkItem(x.id));S.cur=S.items.length-1}else swap(x.id)}}draw();if(x)setTimeout(()=>$('itemsBox').scrollIntoView(),300);history.replaceState(null,'',location.pathname+location.hash)}}
 fetch(API+'/info',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.holidays)){HOL=j.holidays;faqL='';const c=code;shop();faq();$('rush').hidden=!rush();if(!c)live()}}).catch(()=>{});
 }
 </script>
