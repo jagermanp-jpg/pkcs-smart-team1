@@ -6,7 +6,7 @@ const safeEqual = (a, b) => { const h = x => createHash('sha256').update(String(
 
 const BUCKET = 'briefs';
 const TEAM = 'https://pkcs-brief-2027.vercel.app/team.html';
-export const ORIGINS = ['https://pkcs-brief-2027.vercel.app'];
+export const ORIGINS = ['https://pkcs-brief-2027.vercel.app', 'https://brief.phuketcolourscreen.co'];
 const HOLIDAYS = [{ from: '2026-12-26', to: '2027-01-03', th: 'หยุดปีใหม่', en: 'New Year holiday' }];
 const DAY = 86400000;
 export const STATUS = { new: 'ยังไม่มีคนรับ', accepted: 'รับเรื่องแล้ว', incomplete: 'ข้อมูลไม่ครบ', quote: 'ส่งต่อทำใบเสนอราคา' };
