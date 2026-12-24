@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>PKCS Express Brief 2027</title>
-<meta name="claude:search" content="Uniform order brief form for Phuket Colour Screen customers, in Thai and English. The customer picks from polos, T-shirts, shirts, workwear, jackets, caps, bags and gifts, with real colour charts and size charts, then colours, logo position, sizes and a delivery date, sketches a rough design, adds reference pictures, and saves a one-page picture summary while a shirt preview recolours live and catalogue photos show beside it, reads questions and answers for every product, then sends the finished brief to the shop's LINE chat. Cobalt blue preview panel beside a white form. Also: pre-order form, quote request, shirt configurator.">
+<meta name="claude:search" content="Uniform order brief form for Phuket Colour Screen customers, in Thai and English. The customer picks from polos, T-shirts, shirts, workwear, jackets, caps, bags and gifts, with real colour charts and size charts, then colours, logo position, sizes and a delivery date, browses finished work, sketches a rough design, adds reference pictures, and saves a one-page picture summary while a shirt preview recolours live and catalogue photos show beside it, reads questions and answers for every product, then sends the finished brief to the shop's LINE chat. Navy page with white and gold lettering, shirt preview beside the form. Also: pre-order form, quote request, shirt configurator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="เลือกเสื้อ หมวก กระเป๋า และของพรีเมียมจาก Phuket Colour Screen ดูสี ไซส์ และคำตอบที่พบบ่อย แล้วส่งบรีฟทาง LINE ได้ตลอดช่วงปีใหม่">
 <meta property="og:title" content="เตรียมยูนิฟอร์มปี 2027 | Phuket Colour Screen">
@@ -11,8 +11,7 @@
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10142b);--ink:light-dark(#11183a,#eef0ff);--soft:light-dark(#555c7d,#b3b9d9);--line:light-dark(#c9cee2,#3c4470);--fill:light-dark(#f1f3fb,#1b2144);--blue:#1f3fd6;--act:light-dark(#1f3fd6,#93a6ff);--hot:#ff5a3c;--err:light-dark(#c22a0e,#ff9a85)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0b1a3a;--ink:#fff;--soft:#c3cde6;--line:#3d5386;--fill:#122550;--blue:#07122b;--gold:#f3c64f;--act:#f3c64f;--hot:#f3c64f;--err:#ffb09f}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,"Noto Sans Thai",Thonburi,sans-serif;overflow-x:clip}
@@ -28,10 +27,11 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
 <body>
 <main>
 <style>
-.stage{background:var(--blue);color:#fff}
+.stage{background:radial-gradient(circle at 50% 58%,#36538f 0,#142a58 46%,#07122b 100%);color:#fff}
+h1,h2,h3,.cap b,.lb,label{color:var(--gold)}.sizes label,.file{color:var(--ink)}summary{color:#fff}
 .in{position:sticky;top:0;height:100vh;min-height:560px;padding:24px clamp(16px,3vw,44px);display:flex;flex-direction:column;gap:16px}
 .top{display:flex;justify-content:space-between;align-items:center;font-weight:600}
-.top button{background:none;border:1.5px solid #fff;color:#fff;border-radius:22px;min-height:44px;padding:0 16px}
+.top button{background:none;border:1.5px solid var(--gold);color:var(--gold);border-radius:22px;min-height:44px;padding:0 16px}
 h1{font-size:clamp(32px,4vw,50px);line-height:1.12;font-weight:700;text-wrap:balance}
 .stage svg{display:block;width:100%;flex:1;max-height:480px;min-height:180px}
 .stage svg path{transition:fill .25s}
@@ -40,7 +40,7 @@ h1{font-size:clamp(32px,4vw,50px);line-height:1.12;font-weight:700;text-wrap:bal
 .th{display:flex;gap:8px;overflow-x:auto;padding:4px}
 .th button{flex:none;width:64px;height:64px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#fff}
 .th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-dialog{border:0;padding:0;background:#0c1230;color:#fff;width:100%;height:100%;max-width:none;max-height:none}
+dialog{border:0;padding:0;background:#07122b;color:#fff;width:100%;height:100%;max-width:none;max-height:none}
 dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 dialog div{display:flex;gap:10px;padding:10px 16px;align-items:center}
 dialog button{min-height:46px;min-width:46px;padding:0 16px;border:1.5px solid #fff;border-radius:8px;background:none;color:#fff}
@@ -55,7 +55,7 @@ dialog button{min-height:46px;min-width:46px;padding:0 16px;border:1.5px solid #
 <div class="top"><span>Phuket Colour Screen</span><button id="lang" type="button">English</button></div>
 <h1 data-en="Plan your 2027 uniforms while we’re on holiday">เตรียมยูนิฟอร์มปี 2027 ได้เลย ระหว่างร้านหยุด</h1>
 <p data-en="Closed 26 Dec – 3 Jan. Send your brief today and we’ll reply from Monday 4 January.">ร้านหยุด 26 ธ.ค. – 3 ม.ค. ส่งบรีฟไว้ก่อน ทีมงานติดต่อกลับตั้งแต่วันจันทร์ที่ 4 มกราคม</p>
-<p><a href="#faq" style="color:#fff;font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 0" data-en="Questions and answers for every product">ถาม-ตอบของสินค้าทุกรายการ</a></p>
+<p><a href="#work" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 18px 8px 0" data-en="See our work">ดูผลงานของเรา</a><a href="#faq" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 0" data-en="Questions and answers">ถาม-ตอบทุกสินค้า</a></p>
 <svg id="shirt" viewBox="0 0 400 410" role="img" aria-label="ภาพตัวอย่างเสื้อ"></svg>
 <button class="ph" id="ph" type="button" hidden><img id="phi" alt=""></button>
 <div class="th" id="th"></div>
@@ -73,7 +73,7 @@ textarea{min-height:84px;resize:vertical}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts button{min-height:46px;padding:6px 15px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);text-align:start}
-.opts button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.opts button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#0b1a3a;font-weight:600}
 .sw{display:flex;flex-wrap:wrap;gap:6px}
 .sw button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--c);box-shadow:inset 0 0 0 3px var(--bg)}
 .sw button[aria-pressed=true]{border:3px solid var(--hot)}
@@ -84,12 +84,12 @@ textarea{min-height:84px;resize:vertical}
 .link{background:none;border:0;padding:0;min-height:44px;color:var(--act);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .err{color:var(--err);font-weight:600;font-size:15px}
 [aria-invalid=true]{border-color:var(--err)!important}
-.file{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border:1.5px dashed var(--act);border-radius:8px;color:var(--act);cursor:pointer;margin:0}
+.file{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border:1.5px dashed var(--act);border-radius:8px;color:var(--gold);cursor:pointer;margin:0}
 .file:focus-within{outline:3px solid var(--hot);outline-offset:2px}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
 pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .bar{position:sticky;bottom:0;background:var(--bg);border-top:1.5px solid var(--line);padding:10px clamp(16px,4vw,60px);display:flex;gap:14px;align-items:center;justify-content:space-between}
-.send{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:8px;white-space:nowrap;background:var(--hot);color:#1b0a05;font-weight:700;text-decoration:none}
+.send{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:8px;white-space:nowrap;background:var(--hot);color:#0b1a3a;font-weight:700;text-decoration:none}
 
 </style>
 <div class="right">
@@ -160,7 +160,7 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 <fieldset>
 <h2 data-en="Check, then send on LINE">ตรวจแล้วส่งทาง LINE</h2>
 <p id="miss" class="hint" style="font-size:15px"></p>
-<div><button type="button" class="send" id="sum" style="border:0;background:var(--blue);color:#fff" data-en="Make a picture summary">สร้างใบสรุปเป็นรูป</button>
+<div><button type="button" class="send" id="sum" style="border:0;background:#fff" data-en="Make a picture summary">สร้างใบสรุปเป็นรูป</button>
 <p class="hint" style="margin-top:8px" data-en="Keep a copy, and send it in the LINE chat with your brief so we both work from the same page.">เก็บไว้ 1 ใบ และส่งในแชท LINE พร้อมบรีฟ ทั้งคุณและร้านจะเห็นข้อมูลตรงกัน</p></div>
 <div id="sumBox" hidden><img id="sumImg" alt="ใบสรุปความต้องการ" style="width:100%;border:1.5px solid var(--line);border-radius:8px;display:block">
 <div class="opts" style="margin-top:10px"><button type="button" id="share" data-en="Share picture">แชร์รูป</button><a id="dl" class="send" style="min-height:46px" data-en="Save picture">บันทึกรูป</a></div>
@@ -175,6 +175,21 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 <div class="bar"><div><b id="total"></b><div id="err" class="err" role="alert"></div></div><a class="send" id="send" target="_blank" rel="noopener" href="https://line.me/R/ti/p/%40phuketcolourscreen" data-en="Send on LINE">ส่งทาง LINE</a></div>
 </div>
 </main>
+<style>
+#work{background:#07122b;padding:clamp(32px,5vw,64px) clamp(16px,4vw,60px)}#work h2{font-size:clamp(26px,3vw,36px)}
+#wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+#wg figure{margin:0;background:var(--fill);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+#wg .im{border:0;padding:0;background:#d5d7da;display:block;width:100%}#wg img{width:100%;aspect-ratio:1.16;object-fit:cover;display:block}
+#wg figcaption{padding:12px 14px 14px;display:grid;gap:10px;flex:1;align-content:space-between}
+#wg .pick{min-height:44px;border:1.5px solid var(--gold);border-radius:8px;background:none;color:var(--gold);font-weight:600}
+#wg .pick[aria-pressed=true]{background:var(--gold);color:#0b1a3a}
+</style>
+<section id="work"><div class="fw">
+<h2 data-en="Our work">ผลงานของเรา</h2>
+<p data-en="Tap a picture to enlarge it. See something you like? Add it to your brief.">แตะรูปเพื่อขยาย ชอบแบบไหนกดเลือกใส่ในบรีฟได้เลย</p>
+<div class="opts" id="wf"></div><div id="wg"></div>
+<p id="wn" role="status"></p>
+</div></section>
 <style>
 #faq{background:var(--fill);padding:clamp(32px,5vw,64px) clamp(16px,4vw,60px)}
 .fw{max-width:1240px;margin:auto;display:grid;gap:24px}
@@ -223,7 +238,7 @@ const UNIT=[['ตัว','pcs'],['ใบ','pcs'],['ผืน','pcs'],['คัน
 const PM=Object.fromEntries(P.map(p=>[p.id,p]));
 const mkItem=id=>({p:id,color:0,trim:-1,txt:'',opt:{},tech:id==='sub'||id==='bas'||id==='blan'?'sub':'any',pos:'left',sizes:{},approx:'',budget:''});
 const item=()=>({...mkItem('polo-tk'),color:6});
-const fresh=()=>({lang:'th',kind:'new',cur:0,items:[item()],id:Math.random().toString(36).slice(2,6).toUpperCase(),name:'',org:'',phone:'',date:'',note:'',want:'',people:'',cash:'',word:'',use:0,sk:[]});
+const fresh=()=>({lang:'th',kind:'new',cur:0,items:[item()],id:Math.random().toString(36).slice(2,6).toUpperCase(),name:'',org:'',phone:'',date:'',note:'',want:'',people:'',cash:'',word:'',use:0,sk:[],like:[]});
 let S,logo='';
 const FIELDS=['name','org','phone','date','note','want','people','cash','word'];
 const USE=[['0','โรงแรม / รีสอร์ต','Hotel / resort'],['1','ร้านอาหาร / คาเฟ่','Restaurant / café'],['2','บริษัท / สำนักงาน','Company / office'],['3','ทีมกีฬา / กิจกรรม','Sports team / event'],['4','ช่าง / โรงงาน','Workshop / factory'],['5','โรงเรียน / หน่วยงาน','School / organisation'],['6','ของแจก / ของขวัญ','Giveaways / gifts'],['7','อื่น ๆ','Other']];
@@ -279,10 +294,12 @@ function product(){
   $('th').innerHTML=(p.prev?`<button type="button" data-n="-1" style="${svg?'border-color:var(--hot);':''}color:#11183a;font-size:13px;line-height:1.2">${L('ภาพ จำลอง','Preview')}</button>`:'')+p.img.map((s,i)=>`<button type="button" data-n="${i}" aria-label="${L('รูปแคตตาล็อก','Catalogue photo')} ${i+1}" style="${!svg&&i===n?'border-color:var(--hot)':''}"><img loading="lazy" src="${s}" alt=""></button>`).join('');
 }
 let shotted=false,faqL='';
-$('th').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;shotted=n>=0;shot=n;product();if(n>=0)zoom(n)};
+$('th').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;shotted=n>=0;shot=n;product();if(n>=0)zoomP(n)};
 let zi=0;
-const zoom=n=>{const p=pr(it());zi=(n+p.img.length)%p.img.length;$('di').src=p.img[zi];$('dn').textContent=`${L(p.th,p.en)} · ${zi+1}/${p.img.length}`;$('dp').hidden=$('dx').hidden=p.img.length<2;if(!$('dlg').open)$('dlg').showModal()};
-$('ph').onclick=()=>zoom(Math.max(0,shot));
+let zl=[];
+const zoom=(n,list)=>{if(list)zl=list;zi=(n+zl.length)%zl.length;$('di').src=zl[zi][0];$('dn').textContent=`${zl[zi][1]} · ${zi+1}/${zl.length}`;$('dp').hidden=$('dx').hidden=zl.length<2;$('dw').scrollTop=0;if(!$('dlg').open)$('dlg').showModal()};
+const zoomP=n=>{const p=pr(it());zoom(n,p.img.map(s=>[s,L(p.th,p.en)]))};
+$('ph').onclick=()=>zoomP(Math.max(0,shot));
 $('dp').onclick=()=>zoom(zi-1);$('dx').onclick=()=>zoom(zi+1);$('dc').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')zoom(zi-1);if(e.key==='ArrowRight')zoom(zi+1)});
 
@@ -291,7 +308,7 @@ function svgOf(x){
   const p0=pr(x);if(!p0.prev)return'';
   const C=p0.col[x.color],c=C[3],t=C[4]||(p0.trim&&x.trim>=0?p0.col[x.trim][3]:c),k=p0.prev,back=x.pos==='back',lum=h=>{const n=parseInt(h.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11},drk=lum(c)<140;
   const body=k==='long'?'M142 48L92 70L88 90L106 164V376Q200 394 294 376V164L312 90L308 70L258 48Q200 88 142 48Z':'M142 48L92 70Q78 78 70 92L24 160L80 196L106 164V376Q200 394 294 376V164L320 196L376 160L330 92Q322 78 308 70L258 48Q200 88 142 48Z';
-  let d=(k==='long'?`<path d="M92 70Q70 82 62 104L30 330L70 338L106 176ZM308 70Q330 82 338 104L370 330L330 338L294 176Z" fill="${c}"/><path d="M92 70Q70 82 62 104L30 330L70 338L106 176Z" fill="#000" opacity=".08"/><path d="M294 176L330 338L370 330L350 190Z" fill="#000" opacity=".16"/>`:'')+`<defs><clipPath id="cp"><path d="${body}"/></clipPath></defs><ellipse cx="200" cy="394" rx="122" ry="10" fill="#0b1a70" opacity=".45"/><path d="${body}" fill="${c}"/><g clip-path="url(#cp)">`;
+  let d=(k==='long'?`<path d="M92 70Q70 82 62 104L30 330L70 338L106 176ZM308 70Q330 82 338 104L370 330L330 338L294 176Z" fill="${c}"/><path d="M92 70Q70 82 62 104L30 330L70 338L106 176Z" fill="#000" opacity=".08"/><path d="M294 176L330 338L370 330L350 190Z" fill="#000" opacity=".16"/>`:'')+`<defs><clipPath id="cp"><path d="${body}"/></clipPath></defs><ellipse cx="200" cy="394" rx="122" ry="10" fill="#0b1a70" opacity=".45"/><path d="${body}" fill="${c}" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linejoin="round"/><g clip-path="url(#cp)">`;
   if(k==='sport')d+=`<path d="M106 164L92 70L142 48L128 170V400H98V164ZM294 164L308 70L258 48L272 170V400H302V164Z" fill="${t}"/>`;
   if(k==='polo')d+=`<path d="M24 160L80 196L86 188L31 150ZM376 160L320 196L314 188L369 150Z" fill="${t}"/>`;
   d+=`<path d="M294 164Q268 250 276 400H310V150ZM106 164L132 140L112 210Z" fill="#000" opacity=".13"/><path d="M106 164Q118 270 112 400H100V160Z" fill="#fff" opacity=".16"/></g>`;
@@ -357,6 +374,7 @@ function text(){
     });
   }
   if(!track&&S.word.trim())o.push('','ข้อความบนสินค้า: '+S.word.trim());
+  if(!track&&S.like.length)o.push('','ผลงานที่ชอบ: '+S.like.map(c=>{const g=GAL.find(x=>x[0]===c);return c+' '+g[3]}).join(', '));
   if(!track&&(S.sk.length||refs.length||logo))o.push('','📎 จะส่งในแชท: ใบสรุปเป็นรูป'+(S.sk.length?' (มีแบบร่าง)':'')+(refs.length?` + รูปอ้างอิง ${refs.length}`:'')+(logo?' + ไฟล์โลโก้':''));
   if(missing(1).length)o.push('','ยังขาด: '+missing(1).join(', '));
   if(S.note.trim())o.push('',(track?'รายละเอียด: ':'หมายเหตุ: ')+S.note.trim());
@@ -379,7 +397,7 @@ function draw(){
   for(const k of['approx','budget','txt'])if($(k).value!==it()[k])$(k).value=it()[k];
   shirt();live();
   if(it().p!==flast||S.lang!==faqL){faqL=S.lang;faq()}
-  drawPens();drawRefs();drawSk();
+  drawPens();drawRefs();drawSk();work();
 }
 function live(){
   const x=it(),n=S.items.reduce((a,b)=>a+qty(b),0);
@@ -472,9 +490,9 @@ async function summary(){
   const pic=(m,x,yy,w,hh,cover)=>{const k=Math.min(w/m.width,hh/m.height),a=m.width*k,b=m.height*k;ops.push(()=>g.drawImage(m,x+(w-a)/2,yy+(hh-b)/2,a,b))};
   const rule=()=>{y+=22;const yy=y;ops.push(()=>{g.fillStyle='#c9cee2';g.fillRect(M,yy,W-2*M,2)});y+=26};
   const d=new Date();
-  y=44;T('PHUKET COLOUR SCREEN',M,W-2*M,28,1,'#fff');T('ใบสรุปความต้องการ #'+S.id,M,W-2*M,50,1,'#fff');T(`PKCS Express Brief 2027 · สร้างเมื่อ ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`,M,W-2*M,26,0,'#fff');y+=24;
-  const hh=y;y+=30;
-  T(text().split('\n')[0].replace(/^[^ ]+ /,''),M,W-2*M,34,1,rush()?'#c22a0e':'#1f3fd6');
+  y=44;T('PHUKET COLOUR SCREEN',M,W-2*M,28,1,'#fff');T('ใบสรุปความต้องการ #'+S.id,M,W-2*M,50,1,'#f3c64f');T(`PKCS Express Brief 2027 · สร้างเมื่อ ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`,M,W-2*M,26,0,'#fff');y+=24;
+  const hh=y;y+=38;
+  T(text().split('\n')[0].replace(/^[^ ]+ /,''),M,W-2*M,34,1,rush()?'#c22a0e':'#8a6200');
   T([S.name.trim()||'-',S.org.trim(),S.phone.trim()].filter(Boolean).join(' · '),M,W-2*M,30,1);
   if(S.kind!=='track')T('ต้องการรับ: '+(S.date?S.date.split('-').reverse().join('/'):'ยังไม่ระบุ'),M,W-2*M,28);
   if(S.kind==='help'){rule();for(const l of helpLines())T(l,M,W-2*M,28)}
@@ -482,22 +500,35 @@ async function summary(){
     rule();const y0=y,p=pr(x),s=svgOf(x);
     const m=await load(s?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="820" viewBox="0 0 400 410">${s.replace('opacity=".45"/><path d="M142 48L','opacity=".12"/><path d="M142 48L')}</svg>`):p.img[0]);
     if(m)pic(m,M,y0,300,300);
-    T(`${i+1}. ${p.th}`,M+330,W-2*M-330,34,1);T(`${qty(x).toLocaleString()} ${UNIT[p.unit||0][0]}`,M+330,W-2*M-330,30,1,'#1f3fd6');
+    T(`${i+1}. ${p.th}`,M+330,W-2*M-330,34,1);T(`${qty(x).toLocaleString()} ${UNIT[p.unit||0][0]}`,M+330,W-2*M-330,30,1,'#8a6200');
     for(const l of lines(x))T(l,M+330,W-2*M-330,26);
     y=Math.max(y,y0+306);
   }
   if(S.kind!=='track'){
     if(S.word.trim()){rule();T('ข้อความบนสินค้า',M,W-2*M,28,1);T(S.word.trim(),M,W-2*M,28)}
     if(S.sk.length){rule();T('แบบร่างจากลูกค้า',M,W-2*M,28,1);const m=await load($('sk').toDataURL());y+=6;if(m)pic(m,M,y,W-2*M,(W-2*M)*.6);y+=(W-2*M)*.6}
+    if(S.like.length){rule();T('ผลงานที่ลูกค้าชอบ',M,W-2*M,28,1);y+=8;const w=(W-2*M-20)/2,ht=w*.86;for(const[i,c]of S.like.entries()){const g0=GAL.find(x=>x[0]===c),m=await load(g0[1]),yy=y+Math.floor(i/2)*(ht+52),x=M+(i%2)*(w+20);if(m)pic(m,x,yy,w,ht);ops.push(()=>{g.font=`700 26px ${F}`;g.fillStyle='#11183a';g.fillText(c,x,yy+ht+30)})}y+=Math.ceil(S.like.length/2)*(ht+52)}
     const all=(logo?[logo]:[]).concat(refs);
     if(all.length){rule();T(logo?'โลโก้ / รูปอ้างอิง':'รูปอ้างอิง',M,W-2*M,28,1);y+=8;const n=all.length>1?2:1,w=(W-2*M-20*(n-1))/n,ht=n>1?360:460;for(let i=0;i<all.length;i++){const m=await load(all[i]);if(logo&&!i){const yy=y;ops.push(()=>{g.fillStyle='#ccd2e3';g.fillRect(M,yy,w,ht)})}if(m)pic(m,M+(i%n)*(w+20),y+Math.floor(i/n)*(ht+20),w,ht)}y+=Math.ceil(all.length/n)*(ht+20)-20}
   }
   if(S.note.trim()){rule();T(S.kind==='track'?'รายละเอียด':'หมายเหตุ',M,W-2*M,28,1);T(S.note.trim(),M,W-2*M,28)}
   const ms=missing(1);if(ms.length){rule();T('ข้อมูลที่ต้องขอเพิ่ม',M,W-2*M,28,1,'#c22a0e');T(ms.join(', '),M,W-2*M,28)}
   rule();T('ใบนี้เป็นการขอใบเสนอราคา ยังไม่ใช่การยืนยันสั่งผลิต ภาพและสีเป็นตัวอย่าง',M,W-2*M,24,0,'#555c7d');T('LINE @phuketcolourscreen · 076-355-248 · เปิดทำการ 4 มกราคม 2570',M,W-2*M,24,0,'#555c7d');y+=36;
-  c.width=W;c.height=Math.ceil(y);g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#1f3fd6';g.fillRect(0,0,W,hh);ops.forEach(f=>f());
+  c.width=W;c.height=Math.ceil(y);g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#0b1a3a';g.fillRect(0,0,W,hh);g.fillStyle='#d9a928';g.fillRect(0,hh,W,8);ops.forEach(f=>f());
   return c;
 }
+// finished work
+let wk='all';
+function work(){
+  const cats=[['all','ทั้งหมด','All'],...GC.filter(c=>GAL.some(g=>g[2]===c[0]))];
+  $('wf').innerHTML=cats.map(c=>`<button type="button" data-k="${c[0]}" aria-pressed="${c[0]===wk}">${L(c[1],c[2])}</button>`).join('');
+  $('wg').innerHTML=GAL.map((g,i)=>wk==='all'||g[2]===wk?`<figure><button type="button" class="im" data-i="${i}" aria-label="${L('ขยายรูป','Enlarge')} ${g[0]}"><img loading="lazy" src="${g[1]}" alt="${L(g[3],g[4])}"></button><figcaption><span>${L(g[3],g[4])}</span><button type="button" class="pick" data-i="${i}" aria-pressed="${S.like.includes(g[0])}">${S.like.includes(g[0])?L('เลือกแล้ว','Added'):L('ชอบแบบนี้ ใส่ในบรีฟ','Add to my brief')}</button></figcaption></figure>`:'').join('');
+  $('wn').textContent=S.like.length?L(`เลือกไว้ ${S.like.length} แบบ จะแสดงในใบสรุป`,`${S.like.length} added, shown in your summary`):'';
+}
+$('wf').onclick=e=>{const b=e.target.closest('button');if(b){wk=b.dataset.k;work()}};
+$('wg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,c=GAL[i][0];if(b.classList.contains('im')){zoom(i,GAL.map(g=>[g[1],L(g[3],g[4])]));return}
+  if(S.like.includes(c))S.like=S.like.filter(x=>x!==c);else if(S.like.length<4)S.like.push(c);else{$('wn').textContent=L('เลือกได้ไม่เกิน 4 แบบ','You can add up to 4');return}
+  work();live()};
 let sumFile=null;
 $('sum').onclick=async()=>{
   if(!check())return;
@@ -549,7 +580,7 @@ const start=d=>{
   let o=d&&d.items?d:null;
   if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   S=o&&Array.isArray(o.items)&&o.items.length?{...fresh(),...o}:fresh();
-  S.items=S.items.map(clean);if(!Array.isArray(S.sk))S.sk=[];if(!S.items[S.cur])S.cur=0;
+  S.items=S.items.map(clean);if(!Array.isArray(S.sk))S.sk=[];S.like=(Array.isArray(S.like)?S.like:[]).filter(c=>GAL.some(g=>g[0]===c));if(!S.items[S.cur])S.cur=0;
   draw();
 };
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
