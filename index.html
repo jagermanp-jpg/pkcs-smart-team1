@@ -446,7 +446,7 @@ const phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.
 const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
 if(phone&&!framed)for(const i of['send','fask','goA'])$(i).removeAttribute('target');
 let pcText='';
-const put=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;($('pc').open?$('pc'):document.body).append(a);a.select();let k=false;try{k=document.execCommand('copy')}catch(_){}a.remove();return k}};
+const put=async t=>{try{await Promise.race([navigator.clipboard.writeText(t),new Promise((_,no)=>setTimeout(no,1200))]);return true}catch(e){const a=document.createElement('textarea');a.value=t;($('pc').open?$('pc'):document.body).append(a);a.select();let k=false;try{k=document.execCommand('copy')}catch(_){}a.remove();return k}};
 const pcTitle=k=>$('pcT').textContent=k?L('คัดลอกข้อความแล้ว','Message copied'):L('กดคัดลอกข้อความด้านล่าง','Copy the message below');
 async function onPc(t,brief,sent){pcText=t;$('pcM').textContent=sent?L(`เลขบรีฟของคุณ ${code} · ใบสรุปเป็นรูปส่งให้ร้านแล้ว`,`Your brief number is ${code}. The shop already has your picture summary.`):'';$('pcP').hidden=!brief;$('pcI').hidden=!brief||sent;$('pcP').textContent=sent?L('ถ้ามีไฟล์โลโก้ต้นฉบับ ส่งตามในแชท','If you have the original logo file, send it in the chat too.'):$('pcP').dataset[S.lang];const k=await put(t);pcTitle(k);$('pc').showModal()}
 $('pcC').onclick=async()=>{const k=await put(pcText);pcTitle(k);$('pcM').textContent=k?L('คัดลอกแล้ว','Copied'):L('คัดลอกไม่ได้ ใช้ปุ่มคัดลอกข้อความในหน้าหลักแทน','Couldn’t copy. Use Copy message on the page instead.')};
