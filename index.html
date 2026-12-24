@@ -420,7 +420,7 @@ function draw(){
   $('tabs').hidden=S.items.length<2;$('del').hidden=S.items.length<2;
   $('add').hidden=S.items.length>=6;
   $('tabs').innerHTML=S.items.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S.cur}">${i+1}. ${L(pr(x).th,pr(x).en)}</button>`).join('');
-  $('noteL').textContent=S.kind==='track'?L('เลขที่งาน หรือเรื่องที่ต้องการติดตาม','Job number, or what you’d like to follow up'):L('รายละเอียดเพิ่มเติม (ถ้ามี)','Anything else (optional)');
+  $('noteL').textContent=S.kind==='track'?L('งานที่ต้องการติดตาม เช่น สินค้า จำนวน วันที่สั่ง (ถ้ามีเลขงาน ใส่ได้เลย)','Which order? For example the product, quantity and order date (add the job number if you have it)'):L('รายละเอียดเพิ่มเติม (ถ้ามี)','Anything else (optional)');
   FIELDS.forEach(k=>{if($(k).value!==S[k])$(k).value=S[k]});
   for(const k of['approx','budget','txt'])if($(k).value!==it()[k])$(k).value=it()[k];
   shirt();live();
