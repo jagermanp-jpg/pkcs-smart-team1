@@ -1,5 +1,5 @@
 // Fast Track ของหน้าเว็บบรีฟ: รับบรีฟ เก็บลงตาราง briefs และส่งใบสรุปเข้ากลุ่ม LINE
-// แยกจากระบบจอร้าน ไม่รับ webhook จาก LINE จึงแจ้งกลุ่มตอนลูกค้ากดส่งในเว็บ
+// แยกจากระบบจอร้าน ไม่รับ webhook จาก LINE เอง ใช้แค่ "อ่าน" ตารางข้อความเข้าของจอร้าน เพื่อหาว่าใครส่งบรีฟเข้ามา
 import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 const safeEqual = (a, b) => { const h = x => createHash('sha256').update(String(x)).digest(); return timingSafeEqual(h(a), h(b)); };
@@ -39,6 +39,9 @@ export function createBriefDb(env, fetchImpl = fetch) {
     async unsent() { return call(`${T}?confirmed_at=not.is.null&notified_at=is.null&select=*&order=no.asc&limit=10`); },
     async recent(sinceIso) { return call(`${T}?created_at=gte.${q(sinceIso)}&select=*&order=no.desc&limit=300`); },
     async countSince(sinceIso, ip) { return (await call(`${T}?created_at=gte.${q(sinceIso)}${ip ? '&ip_hash=eq.' + ip : ''}&select=no&limit=400`)).length; },
+    async inbound(sinceIso, untilIso) { return call(`/rest/v1/inbound_messages?ts=gte.${q(sinceIso)}&ts=lte.${q(untilIso)}&type=eq.text&user_id=like.U*&message_id=not.like.j:*&select=user_id,ts,quote_request&order=ts.asc&limit=200`); },
+    async lineName(id) { return (await call(`/rest/v1/line_users?user_id=eq.${q(id)}&select=display_name`))[0]?.display_name || ''; },
+    async unnamed() { return call(`${T}?line_user_id=not.is.null&line_name=is.null&select=*&order=no.desc&limit=10`); },
     async setting(k) { return (await call(`/rest/v1/brief_settings?k=eq.${q(k)}&select=v`))[0]?.v || ''; },
     async setSetting(k, v) { await call('/rest/v1/brief_settings?on_conflict=k', { method: 'POST', body: { k, v, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates,return=minimal' }); },
     async upload(path, buf, type) { await call(`/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', body: buf, type }); },
@@ -58,7 +61,7 @@ function picture(data, max) {
   return buf.length > 100 && buf.length <= max && MAGIC[m[1]](buf) ? { buf, type: m[1], ext: m[1].slice(6).replace('jpeg', 'jpg') } : null;
 }
 
-export async function submit(db, body, ip, env, fetchImpl = fetch, now = Date.now()) {
+export async function submit(db, body, ip, env, fetchImpl = fetch, now = Date.now(), later = null) {
   const bad = { status: 400, body: { error: 'bad_request' } };
   const key = str(body?.key, 60), ref = str(body?.ref, 4).toUpperCase(), text = str(body?.text, 6000), name = str(body?.name, 80);
   if (!/^[\w-]{20,60}$/.test(key) || !/^[A-Z0-9]{4}$/.test(ref) || !text || !name || !KIND[body.kind]) return bad;
@@ -88,7 +91,9 @@ export async function submit(db, body, ip, env, fetchImpl = fetch, now = Date.no
   }
   await Promise.all(jobs);
   const b = await db.update(saved.no, { image_path: `${dir}/summary-${stamp}.jpg`, files, status: 'new', confirmed_at: new Date(now).toISOString() });
-  try { await notify(db, b, env, fetchImpl, now); } catch (e) { console.error('notify', e.message); } // เก็บข้อมูลแล้ว จะส่งซ้ำรอบถัดไป
+  // ตอบหน้าเว็บก่อน แล้วค่อยรอชื่อ LINE เบื้องหลัง (ลูกค้าต้องได้หน้าเว็บตอบกลับก่อน จึงจะเปิด LINE ไปกดส่งได้)
+  if (later) later(watch(db, b, env, fetchImpl).catch(e => console.error('watch', e.message)));
+  else try { await notify(db, b, env, fetchImpl, now); } catch (e) { console.error('notify', e.message); } // เก็บข้อมูลแล้ว จะส่งซ้ำรอบถัดไป
   return { status: 200, body: { code: codeOf(saved), ref } };
 }
 
@@ -101,6 +106,51 @@ async function line(env, fetchImpl, path, body) {
   if (!res.ok) throw new Error('LINE ' + path.split('/').slice(0, 2).join('/') + ' ' + res.status + ' ' + (await res.text()).slice(0, 300));
   return res.json().catch(() => ({}));
 }
+// ชื่อและรูปโปรไฟล์ LINE ปัจจุบันของลูกค้า
+async function profile(db, env, fetchImpl, id) {
+  let p = {};
+  try { p = await line(env, fetchImpl, 'profile/' + id); } catch (e) { console.error('profile', e.message); }
+  const name = str(p.displayName, 100) || str(await db.lineName(id), 100);
+  return { id, name, pic: /^https:\/\//.test(p.pictureUrl || '') ? p.pictureUrl : '' };
+}
+// จอร้านเก็บแค่ว่าใครทักมาเมื่อไร ไม่เก็บเนื้อหา จึงจับคู่จากเวลา: ข้อความแรกหลังกดส่งในเว็บ
+// บรีฟทุกแบบยกเว้น "ติดตามงาน" มีคำว่าขอใบเสนอราคาเสมอ ใช้กรองข้อความของคนอื่นออก
+export async function findLine(db, b, now) {
+  const t = Date.parse(b.confirmed_at), rows = (await db.inbound(new Date(t).toISOString(), new Date(now).toISOString())).filter(m => b.kind === 'track' || m.quote_request);
+  const ids = [...new Set(rows.map(m => m.user_id))];
+  if (!ids.length) return null;
+  const prev = b.replaces ? (await db.get(b.replaces))?.line_user_id : '';
+  if (prev && ids.includes(prev)) return { ids: [prev], sure: true };
+  return { ids: ids.slice(0, 3), sure: ids.length === 1 && b.kind !== 'track' && Date.parse(rows[0].ts) - t <= 90000 };
+}
+async function identify(db, b, env, fetchImpl, now) {
+  const hit = await findLine(db, b, now);
+  if (!hit) return null;
+  const people = (await Promise.all(hit.ids.map(id => profile(db, env, fetchImpl, id)))).filter(p => p.name);
+  if (!people.length) return null;
+  if (people.length === 1) await db.update(b.no, { line_user_id: people[0].id, line_name: (hit.sure ? '' : 'น่าจะเป็น ') + people[0].name });
+  return { people, sure: hit.sure && people.length === 1 };
+}
+const pause = ms => new Promise(r => setTimeout(r, ms));
+// รอไม่เกิน 45 วินาทีแล้วส่งเข้ากลุ่มแน่นอน ถ้าชื่อมาทีหลัง (ไม่เกิน 5 นาทีครึ่ง) ส่งตามไปอีกข้อความ
+export async function watch(db, b, env, fetchImpl = fetch, wait = pause, clock = Date.now) {
+  const t0 = clock(), look = async () => { try { return await identify(db, b, env, fetchImpl, clock()); } catch (e) { console.error('identify', e.message); return null; } };
+  let who = null;
+  while (!who && clock() - t0 < 45000) { await wait(4000); who = await look(); }
+  try { await notify(db, b, env, fetchImpl, clock(), who); } catch (e) { console.error('notify', e.message); await wait(5000); await notify(db, b, env, fetchImpl, clock(), who); }
+  if (who) return;
+  while (!who && clock() - t0 < 330000) { await wait(10000); who = await look(); }
+  const group = who && await db.setting('group_id');
+  if (group) await line(env, fetchImpl, 'message/push', { to: group, messages: [{ type: 'flex', altText: `${codeOf(b)} ชื่อ LINE: ${who.people.map(p => p.name).join(' / ')}`.slice(0, 390), contents: { type: 'bubble', size: 'kilo', body: { type: 'box', layout: 'vertical', spacing: 'md', contents: [{ type: 'text', text: `${codeOf(b)} ส่งข้อความใน LINE แล้ว`, size: 'sm', weight: 'bold', color: '#11183A', wrap: true }, ...faces(who)] } } }] });
+}
+const faces = who => who.people.map(p => ({
+  type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center', backgroundColor: '#EAF7EE', cornerRadius: 'md', paddingAll: '10px',
+  contents: [
+    ...(p.pic ? [{ type: 'box', layout: 'vertical', width: '48px', height: '48px', cornerRadius: '24px', contents: [{ type: 'image', url: p.pic, size: 'full', aspectRatio: '1:1', aspectMode: 'cover' }] }] : []),
+    { type: 'box', layout: 'vertical', flex: 1, contents: [{ type: 'text', text: who.sure ? 'ชื่อ LINE ที่ทักมา' : 'ชื่อ LINE (น่าจะเป็น)', size: 'xs', color: '#13693D' }, { type: 'text', text: p.name, size: 'lg', weight: 'bold', color: '#11183A', wrap: true }] }
+  ]
+}));
+
 // ลิงก์ทีม: ใครมีลิงก์เปิดได้ จึงลงลายเซ็นและหมดอายุใน 30 วัน (อยู่หลัง # จึงไม่ติดไปใน log ของเว็บ)
 const sig = (env, exp) => createHmac('sha256', 'brief-team:' + env.SUPABASE_SERVICE_KEY).update(String(exp)).digest('hex').slice(0, 40);
 export const teamUrl = (env, now, no) => { const e = now + 30 * DAY; return `${TEAM}#t=${e}.${sig(env, e)}${no ? '&b=' + no : ''}`; };
@@ -112,14 +162,15 @@ function tagOf(b) {
   if ((b.missing || []).length || !b.image_path) return { t: '🟡 ข้อมูลไม่ครบ', c: '#8A6200' };
   return { t: '🟢 พร้อมเสนอราคา', c: '#13693D' };
 }
-function card(b, env, now) {
+function card(b, env, now, who) {
   const tag = tagOf(b), row = (k, v) => ({ type: 'box', layout: 'baseline', spacing: 'sm', contents: [{ type: 'text', text: k, size: 'sm', color: '#6B7280', flex: 3 }, { type: 'text', text: String(v).slice(0, 300), size: 'sm', color: '#11183A', wrap: true, flex: 7 }] });
   const rows = [row('ลูกค้า', [b.name || '-', b.org].filter(Boolean).join(' · ')), row('ประเภท', KIND[b.kind] || '-')];
   if (b.phone) rows.push(row('โทร', b.phone));
   if (b.kind !== 'track') rows.push(row('ต้องการรับ', thDay(b.need_date)));
   if ((b.missing || []).length) rows.push(row('ยังขาด', b.missing.join(', ')));
   if (b.replaces) rows.push(row('หมายเหตุ', `ฉบับแก้ไขของ ${codeOf({ no: b.replaces })}`));
-  rows.push(row('ตรวจแชท', 'ลูกค้ากดส่งในเว็บแล้ว เช็กในแชท LINE ว่าข้อความเข้ามาหรือยัง'));
+  if (who) { rows.unshift(...faces(who)); if (!who.sure) rows.push(row('ตรวจแชท', `เทียบเลข ${codeOf(b)} ในข้อความของลูกค้าอีกครั้ง`)); }
+  else rows.push(row('ตรวจแชท', 'ยังไม่พบข้อความใน LINE ลูกค้าอาจยังไม่ได้กดส่ง โทรตามเบอร์ได้'));
   return {
     type: 'flex', altText: `${tag.t} ${codeOf(b)} ${b.name || ''}`.slice(0, 390),
     contents: {
@@ -131,14 +182,14 @@ function card(b, env, now) {
   };
 }
 
-async function notify(db, b, env, fetchImpl, now) {
+async function notify(db, b, env, fetchImpl, now, who) {
   const group = await db.setting('group_id');
   if (!group || !lineToken(env)) return false;
   if (!(await db.claim(b.no, new Date(now).toISOString()))) return false;
   try {
     const messages = [];
     if (b.image_path) { const u = (await db.sign([b.image_path], 365 * 86400))[b.image_path]; if (u) messages.push({ type: 'image', originalContentUrl: u, previewImageUrl: u }); }
-    messages.push(card(b, env, now));
+    messages.push(card(b, env, now, who));
     await line(env, fetchImpl, 'message/push', { to: group, messages });
     return true;
   } catch (e) { await db.update(b.no, { notified_at: null }); throw e; } // cron จะลองใหม่
@@ -153,7 +204,7 @@ function cleanHolidays(v) {
   return out.every(x => isDay(x.from) && isDay(x.to) && x.from <= x.to && Date.parse(x.to) - Date.parse(x.from) <= 60 * DAY && x.th) ? out.sort((a, b) => (a.from < b.from ? -1 : 1)) : null;
 }
 // ข้อมูลหน้าทีม
-const pub = (b, urls) => ({ no: b.no, code: codeOf(b), ref: b.ref, status: b.status, tag: tagOf(b).t, kind: KIND[b.kind] || '', name: b.name, org: b.org, phone: b.phone, date: thDay(b.need_date), rush: b.rush, missing: b.missing, body: b.body, replaces: b.replaces ? codeOf({ no: b.replaces }) : '', by: b.handled_by, handledAt: b.handled_at, at: b.confirmed_at, image: urls[b.image_path] || '', files: (b.files || []).map(f => ({ label: f.label, url: urls[f.path] })).filter(f => f.url) });
+const pub = (b, urls) => ({ no: b.no, code: codeOf(b), ref: b.ref, status: b.status, tag: tagOf(b).t, kind: KIND[b.kind] || '', name: b.name, line: b.line_name || '', org: b.org, phone: b.phone, date: thDay(b.need_date), rush: b.rush, missing: b.missing, body: b.body, replaces: b.replaces ? codeOf({ no: b.replaces }) : '', by: b.handled_by, handledAt: b.handled_at, at: b.confirmed_at, image: urls[b.image_path] || '', files: (b.files || []).map(f => ({ label: f.label, url: urls[f.path] })).filter(f => f.url) });
 export async function team(db, body, env, fetchImpl = fetch, now = Date.now()) {
   if (!teamOk(env, body?.t, now)) return { status: 403, body: { error: 'expired' } };
   if (body.holidays !== undefined) {
@@ -179,7 +230,8 @@ export async function team(db, body, env, fetchImpl = fetch, now = Date.now()) {
 
 // เรียกวันละครั้งจากหน้าเว็บบรีฟ เรียกซ้ำได้ไม่มีผลเพิ่ม: ส่งใบที่ค้าง และเช้าวันแรกหลังวันหยุดยาว ส่งสรุปรวมหนึ่งครั้ง
 export async function cron(db, env, fetchImpl = fetch, now = Date.now()) {
-  let sent = 0, summary = false;
+  let sent = 0, summary = false, named = 0;
+  for (const b of await db.unnamed()) try { const p = await profile(db, env, fetchImpl, b.line_user_id); if (p.name) { await db.update(b.no, { line_name: p.name }); named += 1; } } catch (e) { console.error('name', e.message); }
   for (const b of await db.unsent()) try { if (await notify(db, b, env, fetchImpl, now)) sent += 1; } catch (e) { console.error('notify', e.message); }
   // วันนี้เปิด และวันทำการก่อนหน้าคั่นด้วยวันหยุดที่ตั้งไว้
   const hol = await holidays(db), today = new Date(now + 7 * 3600000).toISOString().slice(0, 10), hit = d => hol.find(x => x.from <= d && d <= x.to), sun = d => new Date(d).getUTCDay() === 0;
@@ -195,5 +247,5 @@ export async function cron(db, env, fetchImpl = fetch, now = Date.now()) {
     await db.setSetting('reopen_sent', today);
     try { await line(env, fetchImpl, 'message/push', { to: group, messages: [{ type: 'text', text: L.join('\n') }] }); summary = true; } catch (e) { await db.setSetting('reopen_sent', ''); throw e; }
   }
-  return { sent, summary };
+  return { sent, summary, named };
 }

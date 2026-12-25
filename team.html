@@ -26,7 +26,7 @@ function draw(){
   $('list').replaceChildren(...l.map(b=>E('article',{className:b.no===focus?'on':''},
     b.image?E('a',{href:b.image,target:'_blank',rel:'noopener'},E('img',{src:b.image,alt:'ใบสรุป '+b.code,loading:'lazy'})):'',
     E('div',{},E('h2',{},`${b.code} · ${b.name||'-'}`),E('p',{},`${b.tag} · #${b.ref}`),E('p',{},[b.kind,b.org].filter(Boolean).join(' · ')),
-      b.phone?E('a',{className:'f',href:'tel:'+b.phone.replace(/[^\d+]/g,'')},'โทร '+b.phone):'',E('p',{},'ต้องการรับ: '+b.date),
+      b.line?E('p',{style:'color:#7fe0a3;font-weight:600'},'ชื่อ LINE: '+b.line):'',b.phone?E('a',{className:'f',href:'tel:'+b.phone.replace(/[^\d+]/g,'')},'โทร '+b.phone):'',E('p',{},'ต้องการรับ: '+b.date),
       b.missing.length?E('p',{},'ยังขาด: '+b.missing.join(', ')):'',b.replaces?E('p',{},'ฉบับแก้ไขของ '+b.replaces):'',
       ...b.files.map(f=>E('a',{className:'f',href:f.url,target:'_blank',rel:'noopener'},'เปิด'+f.label)),
       E('details',{},E('summary',{},'ข้อความเต็ม'),E('pre',{},b.body)),
