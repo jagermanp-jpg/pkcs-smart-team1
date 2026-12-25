@@ -144,11 +144,40 @@ export async function watch(db, b, env, fetchImpl = fetch, wait = pause, clock =
   const t0 = clock(), look = async () => { try { return await identify(db, b, env, fetchImpl, clock()); } catch (e) { console.error('identify', e.message); return null; } };
   let who = null;
   while (!who && clock() - t0 < 45000) { await wait(4000); who = await look(); }
+  if (who?.sure) try { await confirm(db, b, who.people[0].id, env, fetchImpl, clock()); who.told = true; } catch (e) { console.error('confirm', e.message); }
   try { await notify(db, b, env, fetchImpl, clock(), who); } catch (e) { console.error('notify', e.message); await wait(5000); await notify(db, b, env, fetchImpl, clock(), who); }
   if (who) return;
   while (!who && clock() - t0 < 330000) { await wait(10000); who = await look(); }
   const group = who && await db.setting('group_id');
   if (group) await line(env, fetchImpl, 'message/push', { to: group, messages: [{ type: 'flex', altText: `${codeOf(b)} ชื่อ LINE: ${who.people.map(p => p.name).join(' / ')}`.slice(0, 390), contents: { type: 'bubble', size: 'kilo', body: { type: 'box', layout: 'vertical', spacing: 'md', contents: [{ type: 'text', text: `${codeOf(b)} ส่งข้อความใน LINE แล้ว`, size: 'sm', weight: 'bold', color: '#11183A', wrap: true }, ...faces(who)] } } }] });
+}
+// วันเริ่มงาน = วันทำการถัดไป (คิดเหมือนหน้าเว็บ)
+const isoDay = t => new Date(t).toISOString().slice(0, 10);
+export function startDay(hol, now) {
+  const th = new Date(now + 7 * 3600000), today = isoDay(th), min = th.getUTCHours() * 60 + th.getUTCMinutes();
+  const shut = d => new Date(d).getUTCDay() === 0 || hol.some(x => x.from <= d && d <= x.to);
+  const after = d => { let t = Date.parse(d); for (let i = 0; i < 120; i++) { t += DAY; if (!shut(isoDay(t))) break; } return isoDay(t); };
+  const start = !shut(today) && min < 510 ? today : after(today);
+  return { start, hold: hol.some(x => x.from <= start && x.to >= today) ? after(start) : '' };
+}
+const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'], MEN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const long = (d, en) => { const t = new Date(d), w = t.getUTCDay(); return en ? `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][w]} ${t.getUTCDate()} ${MEN[t.getUTCMonth()]}` : `วัน${['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'][w]}ที่ ${t.getUTCDate()} ${MON[t.getUTCMonth()]}`; };
+// ข้อความยืนยันที่ลูกค้าได้รับในแชท
+export function confirmText(b, hol, now) {
+  const { start, hold } = startDay(hol, now), en = /\(Customer prefers English\)/.test(b.body || ''), day = long(start, en);
+  const m = /^ประเมินเวลา: (ทันตามคิวปกติ · |มีโอกาสทัน ต้องยืนยันคิว · |ไม่ทันคิวปกติ ขอเช็กงานเร่ง · )?เสร็จประมาณ ([\d–.\sก-๙]{3,40}) \(/m.exec(b.body || '');
+  const v = m ? (m[1] || '')[0] || '-' : '', w = m && en ? MON.reduce((x, t, i) => x.replaceAll(t, MEN[i]), m[2]) : m?.[2];
+  const o = en ? [`Thank you, we have your brief ${codeOf(b)} 🙏`, ''] : [`ได้รับบรีฟ ${codeOf(b)} แล้วค่ะ ขอบคุณค่ะ 🙏`, ''];
+  if (v === 'ท') o.push(en ? `✓ We can make your date. Ready around ${w}, once you confirm the design.` : `✓ งานนี้ทันตามคิวปกติค่ะ เสร็จประมาณ ${w} (หลังยืนยันแบบ) รอเราได้เลย`);
+  if (v === 'ม') o.push(en ? `🟡 Your date is close (ready around ${w}). Our staff will check the queue and confirm on ${day}.` : `🟡 งานนี้มีโอกาสทันค่ะ เสร็จประมาณ ${w} เจ้าหน้าที่จะเช็กคิวและยืนยันใน${day}`);
+  if (v === 'ไ') o.push(en ? `🔴 On the normal schedule this would be ready around ${w}. We’ve marked it as a rush request. Our staff will check the queue and answer you on ${day}.` : `🔴 คิวปกติเสร็จประมาณ ${w} เรารับเป็นคำขอเร่งไว้แล้วค่ะ เจ้าหน้าที่จะเช็กคิวและตอบใน${day}`);
+  if (v === '-') o.push(en ? `Ready around ${w}, once you confirm the design.` : `งานนี้เสร็จประมาณ ${w} (หลังยืนยันแบบ)`);
+  if (hold) o.push(en ? `🔒 Your place in the queue is held until ${long(hold, en)}. No deposit yet.` : `🔒 เราเก็บคิวให้ถึง${long(hold)} ยังไม่ต้องมัดจำค่ะ`);
+  o.push('', en ? `Our team starts on your design and quote on ${day}. If you haven’t received them that day, please message us here.` : `ทีมงานจะเริ่มทำแบบและใบเสนอราคาให้ใน${day}\nหากวันนั้นยังไม่ได้รับแบบและใบเสนอราคายืนยัน รบกวนแจ้งในแชทนี้ได้เลยค่ะ`);
+  return o.join('\n');
+}
+async function confirm(db, b, to, env, fetchImpl, now) {
+  await line(env, fetchImpl, 'message/push', { to, messages: [{ type: 'text', text: confirmText(b, await holidays(db), now) }] });
 }
 const faces = who => who.people.map(p => ({
   type: 'box', layout: 'horizontal', spacing: 'md', alignItems: 'center', backgroundColor: '#EAF7EE', cornerRadius: 'md', paddingAll: '10px',
@@ -179,7 +208,7 @@ function card(b, env, now, who) {
   if (b.tax) rows.push(row('เอกสาร', b.tax.type === 'cash' ? 'เงินสด ไม่ต้องการใบกำกับภาษี' : `ใบกำกับภาษี · ${b.tax.name || 'ยังไม่ใส่ชื่อ'}`));
   if ((b.missing || []).length) rows.push(row('ยังขาด', b.missing.join(', ')));
   if (b.replaces) rows.push(row('หมายเหตุ', `ฉบับแก้ไขของ ${codeOf({ no: b.replaces })}`));
-  if (who) { rows.unshift(...faces(who)); if (!who.sure) rows.push(row('ตรวจแชท', `เทียบเลข ${codeOf(b)} ในข้อความของลูกค้าอีกครั้ง`)); }
+  if (who) { rows.unshift(...faces(who)); if (who.told) rows.push(row('แจ้งลูกค้า', 'ส่งข้อความยืนยันรับบรีฟในแชทแล้ว')); if (!who.sure) rows.push(row('ตรวจแชท', `เทียบเลข ${codeOf(b)} ในข้อความของลูกค้าอีกครั้ง`)); }
   else rows.push(row('ตรวจแชท', 'ยังไม่พบข้อความใน LINE ลูกค้าอาจยังไม่ได้กดส่ง โทรตามเบอร์ได้'));
   return {
     type: 'flex', altText: `${tag.t} ${codeOf(b)} ${b.name || ''}`.slice(0, 390),
