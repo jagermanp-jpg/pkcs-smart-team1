@@ -393,8 +393,8 @@ function svgOf(x){
   return d;
 }
 // Lead times in working days, from the shop (25 Dec 2026). Over 100 pieces adds 3-5 days.
-const CUT=['polo-custom','jkc','shop'],LEAD={cut:[25,30],sub:[15,20],gift:[15,20],silk:[7,7],emb:[7,10],dft:[3,5],any:[7,10]};
-const leadOf=(x,tech)=>LEAD[CUT.includes(x.p)?'cut':['cap','gift'].includes(pr(x).g)?'gift':pr(x).g==='sport'||x.tech==='sub'?'sub':tech||x.tech]||LEAD.any;
+const CUT=['polo-custom','jkc'],SHOP=['shop','refl'],LEAD={shop:[15,20],cut:[25,30],sub:[15,20],gift:[15,20],silk:[7,7],emb:[7,10],dft:[3,5],any:[7,10]};
+const leadOf=(x,tech)=>LEAD[CUT.includes(x.p)?'cut':SHOP.includes(x.p)?'shop':['cap','gift'].includes(pr(x).g)?'gift':pr(x).g==='sport'||x.tech==='sub'?'sub':tech||x.tech]||LEAD.any;
 const addDays=(d,n)=>{for(let i=0;i<n;i++)d=after(d);return d};
 // Work starts once the design is confirmed: the next opening day, so a brief sent now never counts today
 const startDay=()=>isOpen()?after(iso(bk())):nextDay();
@@ -422,7 +422,7 @@ function paintEta(){
       :[L('คิวปกติไม่ทัน แต่ขอคิวเร่งได้','Not on the normal schedule, but you can ask for rush'),done+`<p>${L(`เรารับงานเร่ง เจ้าหน้าที่ต้องเช็กคิวก่อน และจะตอบคุณ${d0}`,`We do take rush jobs. Our staff need to check the queue and will answer you on ${d0}.`)}</p>`]
   }[e.v];
   let alt='';
-  if((e.v==='no'||e.v==='mid')&&S.items.every(x=>!CUT.includes(x.p)&&!['cap','gift','sport'].includes(pr(x).g)&&x.pos!=='none')&&S.items.some(x=>x.tech!=='dft')){const q=eta('dft');if(q.v==='ok')alt=`<button type="button" id="toDft">${L(`เปลี่ยนเป็นสกรีน DFT ทันค่ะ (เสร็จประมาณ ${span(q.x,q.y,f)})`,`Switch to DFT print and we can make it (around ${span(q.x,q.y,f)})`)}</button>`}
+  if((e.v==='no'||e.v==='mid')&&S.items.every(x=>!CUT.includes(x.p)&&!SHOP.includes(x.p)&&!['cap','gift','sport'].includes(pr(x).g)&&x.pos!=='none')&&S.items.some(x=>x.tech!=='dft')){const q=eta('dft');if(q.v==='ok')alt=`<button type="button" id="toDft">${L(`เปลี่ยนเป็นสกรีน DFT ทันค่ะ (เสร็จประมาณ ${span(q.x,q.y,f)})`,`Switch to DFT print and we can make it (around ${span(q.x,q.y,f)})`)}</button>`}
   B.innerHTML=`<b>${say[0]}</b>${say[1]}${alt}${hold}<p class="hint">${L(`นับ ${n} วันทำการ หลังยืนยันแบบ${d0} ทีมงานจะยืนยันวันจริงในใบเสนอราคา`,`Counts ${n} working days after you confirm the design on ${d0}. Your quote will carry the final date.`)}</p>`;
   $('etaS').textContent=L('เสร็จประมาณ ','Ready ~')+w;
 }
