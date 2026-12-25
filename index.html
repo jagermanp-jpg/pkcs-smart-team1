@@ -162,6 +162,20 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 <div><label for="note" id="noteL"></label><textarea id="note" maxlength="400"></textarea></div>
 </fieldset>
 
+<fieldset id="docBox">
+<h2 data-en="Billing details">ข้อมูลออกเอกสาร</h2>
+<p class="hint" data-en="Your quotation will carry these details, so we don’t have to ask again.">ใช้ออกใบเสนอราคาให้ถูกต้องตั้งแต่แรก ไม่ต้องสอบถามซ้ำ</p>
+<div class="opts" id="doc" role="group" aria-label="ประเภทเอกสาร"></div>
+<div id="taxBox" hidden style="display:grid;gap:16px">
+<div><label for="tname" data-en="Registered company name">ชื่อบริษัทตามหนังสือรับรอง / ภ.พ.20</label><input id="tname" maxlength="150"></div>
+<div><label for="tid" data-en="Tax ID (13 digits)">เลขประจำตัวผู้เสียภาษี 13 หลัก</label><input id="tid" inputmode="numeric" maxlength="17" aria-describedby="tidH"><p class="hint" id="tidH" role="status" style="margin-top:6px"></p></div>
+<div><label id="brL" data-en="Branch">สำนักงานใหญ่หรือสาขา</label><div class="opts" id="br" role="group" aria-labelledby="brL"></div>
+<div id="brnBox" hidden style="margin-top:10px"><label for="brn" data-en="Branch number (e.g. 00001)">เลขที่สาขา (เช่น 00001)</label><input id="brn" inputmode="numeric" maxlength="5"></div></div>
+<div><label for="taddr" data-en="Registered address, with postcode">ที่อยู่ตามทะเบียนภาษี พร้อมรหัสไปรษณีย์</label><textarea id="taddr" maxlength="300"></textarea></div>
+<div><label for="mail" data-en="Email for documents (optional)">อีเมลรับเอกสาร (ถ้ามี)</label><input id="mail" type="email" autocomplete="email" maxlength="100"></div>
+</div>
+</fieldset>
+
 <fieldset>
 <h2 data-en="Check, then send on LINE">ตรวจแล้วส่งทาง LINE</h2>
 <p id="miss" class="hint" style="font-size:15px"></p>
@@ -173,7 +187,7 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 <pre id="msg"></pre>
 <div class="opts"><button type="button" id="copy" data-en="Copy message">คัดลอกข้อความ</button><button type="button" id="reset" data-en="Start over">เริ่มใหม่</button></div>
 <p id="done" hidden role="status" data-en="Now press send in LINE, then attach the picture summary and your original logo file. If the message box is empty, paste — we’ve tried to copy your brief.">กดส่งข้อความใน LINE แล้วแนบใบสรุปที่เป็นรูปและไฟล์โลโก้ต้นฉบับต่อได้เลย ถ้าช่องข้อความว่าง ให้กดคัดลอกข้อความด้านบนแล้วนำไปวาง</p>
-<p class="hint" data-en="When you press Send on LINE, Phuket Colour Screen stores the contact details, pictures and logo in this brief to prepare your quote and reply to you. To have them deleted, tell us on LINE. Submitting a brief is not a confirmed order.">เมื่อกดส่งทาง LINE ร้าน Phuket Colour Screen จะเก็บข้อมูลติดต่อ รูป และโลโก้ในบรีฟนี้ เพื่อทำใบเสนอราคาและติดต่อกลับ ถ้าต้องการให้ลบ แจ้งได้ทาง LINE การส่งบรีฟยังไม่ใช่การยืนยันสั่งผลิต</p>
+<p class="hint" data-en="When you press Send on LINE, Phuket Colour Screen stores the contact and billing details, pictures and logo in this brief to prepare your quote and reply to you. To have them deleted, tell us on LINE. Submitting a brief is not a confirmed order.">เมื่อกดส่งทาง LINE ร้าน Phuket Colour Screen จะเก็บข้อมูลติดต่อ ข้อมูลออกเอกสาร รูป และโลโก้ในบรีฟนี้ เพื่อทำใบเสนอราคาและติดต่อกลับ ถ้าต้องการให้ลบ แจ้งได้ทาง LINE การส่งบรีฟยังไม่ใช่การยืนยันสั่งผลิต</p>
 <p><a class="link" style="display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://line.me/R/ti/p/%40phuketcolourscreen" data-en="Add us on LINE: @phuketcolourscreen">เพิ่มเพื่อน LINE @phuketcolourscreen</a></p>
 </fieldset>
 </form>
@@ -264,9 +278,9 @@ const UNIT=[['ตัว','pcs'],['ใบ','pcs'],['ผืน','pcs'],['คัน
 const PM=Object.fromEntries(P.map(p=>[p.id,p]));
 const mkItem=id=>({p:id,color:0,trim:-1,txt:'',opt:{},tech:['sub','bas','blan','shorts','pillow'].includes(id)?'sub':'any',pos:'left',sizes:{},approx:'',budget:''});
 const item=()=>({...mkItem('polo-tk'),color:6});
-const fresh=()=>({lang:'th',kind:'new',cur:0,items:[item()],id:Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0'),key:[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''),name:'',org:'',phone:'',date:'',note:'',want:'',people:'',cash:'',word:'',use:0,sk:[],like:[],lg:[]});
+const fresh=()=>({lang:'th',kind:'new',cur:0,items:[item()],id:Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0'),key:[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''),name:'',org:'',phone:'',date:'',note:'',want:'',people:'',cash:'',word:'',doc:'',br:'0',tname:'',tid:'',brn:'',taddr:'',mail:'',use:0,sk:[],like:[],lg:[]});
 let S,logo='',code='',logoImg=null;
-const FIELDS=['name','org','phone','date','note','want','people','cash','word'];
+const FIELDS=['name','org','phone','date','note','want','people','cash','word','tname','tid','brn','taddr','mail'];
 const USE=[['0','โรงแรม / รีสอร์ต','Hotel / resort'],['1','ร้านอาหาร / คาเฟ่','Restaurant / café'],['2','บริษัท / สำนักงาน','Company / office'],['3','ทีมกีฬา / กิจกรรม','Sports team / event'],['4','ช่าง / โรงงาน','Workshop / factory'],['5','โรงเรียน / หน่วยงาน','School / organisation'],['6','ของแจก / ของขวัญ','Giveaways / gifts'],['7','อื่น ๆ','Other']];
 const L=(th,en)=>S.lang==='en'?en:th;
 const nm=(a,k,th)=>{const r=a.find(x=>x[0]===k)||a[0];return th||S.lang==='th'?r[1]:r[2]};
@@ -287,6 +301,15 @@ const opts=(id,arr,get,set)=>{
 };
 const it=()=>S.items[S.cur];
 const paintKind=opts('kind',KIND,()=>S.kind,k=>S.kind=k);
+const DOC=[['cash','เงินสด ไม่ต้องการใบกำกับภาษี','Cash, no tax invoice'],['tax','บริษัท ต้องการใบกำกับภาษี','Company, tax invoice needed']],BR=[['0','สำนักงานใหญ่','Head office'],['1','สาขา','Branch']];
+const paintDoc=opts('doc',DOC,()=>S.doc,k=>{S.doc=k;if(k==='tax'&&!S.tname.trim())S.tname=S.org.trim()});
+const paintBr=opts('br',BR,()=>S.br,k=>S.br=k);
+const dig=s=>String(s).replace(/\D/g,'');
+// Thai tax IDs carry a check digit, so a typing slip can be spotted straight away
+const tidOk=s=>{const d=dig(s);return d.length===13&&(11-[...d.slice(0,12)].reduce((a,c,i)=>a+c*(13-i),0)%11)%10===+d[12]};
+const tax=()=>S.kind==='track'||!S.doc?null:S.doc==='cash'?{type:'cash'}:{type:'tax',name:S.tname.trim(),id:dig(S.tid),branch:S.br==='0'?'00000':dig(S.brn).padStart(5,'0').replace(/^0+$/,''),address:S.taddr.trim().replace(/\s*\n\s*/g,' '),email:S.mail.trim()};
+const brTh=t=>t.branch==='00000'?'สำนักงานใหญ่ (00000)':'สาขา '+(t.branch||'-');
+const docLines=()=>{const t=tax();return!t?[]:t.type==='cash'?['เอกสาร: เงินสด ไม่ต้องการใบกำกับภาษี']:['เอกสาร: ต้องการใบกำกับภาษี','ออกในนาม: '+(t.name||'-'),'เลขผู้เสียภาษี: '+(t.id||'-')+' · '+brTh(t),'ที่อยู่: '+(t.address||'-')].concat(t.email?['อีเมล: '+t.email]:[])};
 const paintUse=opts('use',USE,()=>String(S.use),k=>S.use=+k);
 const paintGroup=opts('group',G,()=>pr(it()).g,k=>{const x=P.find(p=>p.g===k);swap(x.id)});
 const swap=id=>{const o=it(),n=mkItem(id);n.approx=o.approx;S.items[S.cur]=n;shot=0};
@@ -380,6 +403,9 @@ function missing(th){
   }
   if(!S.date)m.push(T('วันที่ต้องการรับ','date needed'));
   if(!S.phone.trim())m.push(T('เบอร์โทร','phone number'));
+  const t=tax();
+  if(!t)m.push(T('เงินสด / ใบกำกับภาษี','cash or tax invoice'));
+  else if(t.type==='tax'){if(!t.name)m.push(T('ชื่อบริษัทออกใบกำกับ','company name for the invoice'));if(!tidOk(t.id))m.push(T('เลขผู้เสียภาษี','tax ID'));if(!t.branch)m.push(T('เลขที่สาขา','branch number'));if(!t.address)m.push(T('ที่อยู่ออกใบกำกับ','billing address'))}
   if(!logo&&!(S.kind!=='help'&&S.items.every(x=>wear(x)&&x.pos==='none')))m.push(T('ไฟล์โลโก้','logo file'));
   return m;
 }
@@ -399,6 +425,7 @@ function text(){
       o.push('',`${i+1}) ${pr(x).th} ${qty(x)} ${UNIT[pr(x).unit||0][0]}`,...lines(x));
     });
   }
+  if(docLines().length)o.push('',...docLines());
   if(!track&&S.word.trim())o.push('','ข้อความบนสินค้า: '+S.word.trim());
   if(!track&&S.like.length)o.push('','ผลงานที่ชอบ: '+S.like.map(c=>{const g=GAL.find(x=>x[0]===c);return c+' '+g[3]}).join(', '));
   if(code){if(logo&&!track)o.push('','📎 จะส่งไฟล์โลโก้ต้นฉบับในแชทนี้')}
@@ -415,8 +442,8 @@ function draw(){
   document.querySelectorAll('[data-en]').forEach(e=>e.textContent=e.dataset[S.lang]);
   shop();
   $('lang').textContent=L('English','ภาษาไทย');
-  paintKind();paintUse();paintGroup();product();
-  $('dateBox').hidden=$('skBox').hidden=S.kind==='track';$('itemsBox').hidden=S.kind==='track'||S.kind==='help';$('helpBox').hidden=S.kind!=='help';
+  paintKind();paintUse();paintDoc();paintBr();paintGroup();product();
+  $('dateBox').hidden=$('skBox').hidden=$('docBox').hidden=S.kind==='track';$('taxBox').style.display=S.doc==='tax'?'grid':'none';$('taxBox').hidden=S.doc!=='tax';$('brnBox').hidden=S.br==='0';$('itemsBox').hidden=S.kind==='track'||S.kind==='help';$('helpBox').hidden=S.kind!=='help';
   $('tabs').hidden=S.items.length<2;$('del').hidden=S.items.length<2;
   $('add').hidden=S.items.length>=6;
   $('tabs').innerHTML=S.items.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S.cur}">${i+1}. ${L(pr(x).th,pr(x).en)}</button>`).join('');
@@ -428,6 +455,7 @@ function draw(){
   drawPens();drawRefs();drawSk();tools();work();
 }
 function live(){
+  {const n=dig(S.tid).length;$('tidH').textContent=!n?'':n<13?L(`ใส่แล้ว ${n} จาก 13 หลัก`,`${n} of 13 digits`):tidOk(S.tid)?L('✓ เลขถูกต้องตามรูปแบบ','✓ Valid format'):L('เลขนี้ไม่ตรงรูปแบบ ลองตรวจอีกครั้ง','This number doesn’t look right. Please check it.');$('tidH').style.color=n>=13&&!tidOk(S.tid)?'#ff9d8a':''}
   const x=it(),n=S.items.reduce((a,b)=>a+qty(b),0);
 const p=pr(x);
   $('capA').textContent=L(p.th,p.en)+(qty(x)?` · ${qty(x).toLocaleString()} ${un(x)}`:'');
@@ -445,7 +473,7 @@ $('f').addEventListener('input',e=>{
   if(t.dataset.z){t.value=t.value.replace(/\D/g,'');it().sizes[t.dataset.z]=t.value}
   else if(t.id==='approx'||t.id==='budget'){t.value=t.value.replace(/\D/g,'');it()[t.id]=t.value}
   else if(t.id==='txt')it().txt=t.value;
-  else if(FIELDS.includes(t.id)){if(t.id==='people'||t.id==='cash')t.value=t.value.replace(/\D/g,'');S[t.id]=t.value}
+  else if(FIELDS.includes(t.id)){if(t.id==='people'||t.id==='cash')t.value=t.value.replace(/\D/g,'');if(t.id==='tid')t.value=t.value.replace(/[^\d\s-]/g,'');if(t.id==='brn')t.value=dig(t.value);S[t.id]=t.value}
   t.removeAttribute('aria-invalid');$('err').textContent='';live();
 });
 const hasSk=()=>S.sk.length>0||(!!logoImg&&S.lg.length>0);
@@ -494,7 +522,7 @@ async function deliver(){
   try{
     const image=await asJpg(await summary(),1200000),files=[];
     if(S.kind!=='track'){if(logo)files.push({label:'logo',data:await small(logo)});for(const d of refs)files.push({label:'ref',data:await small(d)})}
-    const res=await fetch(API,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({key:S.key,ref:S.id,kind:S.kind,name:S.name,org:S.org,phone:S.phone,date:S.kind==='track'?'':S.date,rush:rush(),missing:missing(1),text:text(),image,files})});
+    const res=await fetch(API,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({key:S.key,ref:S.id,kind:S.kind,name:S.name,org:S.org,phone:S.phone,date:S.kind==='track'?'':S.date,rush:rush(),missing:missing(1),tax:tax(),text:text(),image,files})});
     const j=await res.json();if(!res.ok||!/^PK-\d+$/.test(j.code)||was!==JSON.stringify(S))throw new Error(j.error||'changed');
     code=j.code;return true;
   }catch(e){console.warn('brief',e);return false}finally{clearTimeout(t)}
@@ -580,6 +608,7 @@ async function summary(){
   T(text().split('\n')[0].replace(/^[^ ]+ /,''),M,W-2*M,34,1,rush()?'#c22a0e':'#8a6200');
   T([S.name.trim()||'-',S.org.trim(),S.phone.trim()].filter(Boolean).join(' · '),M,W-2*M,30,1);
   if(S.kind!=='track')T('ต้องการรับ: '+(S.date?S.date.split('-').reverse().join('/'):'ยังไม่ระบุ'),M,W-2*M,28);
+  if(docLines().length){rule();T(docLines()[0],M,W-2*M,28,1);for(const l of docLines().slice(1))T(l,M,W-2*M,28)}
   if(S.kind==='help'){rule();for(const l of helpLines())T(l,M,W-2*M,28)}
   else if(S.kind!=='track')for(const[i,x]of S.items.entries()){
     rule();const y0=y,p=pr(x),s=svgOf(x);

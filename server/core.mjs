@@ -61,6 +61,13 @@ function picture(data, max) {
   return buf.length > 100 && buf.length <= max && MAGIC[m[1]](buf) ? { buf, type: m[1], ext: m[1].slice(6).replace('jpeg', 'jpg') } : null;
 }
 
+// ข้อมูลออกเอกสาร เก็บแยกช่องไว้ ให้ส่งต่อไปสร้างผู้ติดต่อ/ใบเสนอราคาใน PEAK ได้ภายหลัง
+export function taxOf(t) {
+  if (t?.type === 'cash') return { type: 'cash' };
+  if (t?.type !== 'tax') return null;
+  const id = str(t.id, 13), branch = str(t.branch, 5);
+  return { type: 'tax', name: str(t.name, 150), id: /^\d{13}$/.test(id) ? id : '', branch: /^\d{5}$/.test(branch) ? branch : '', address: str(t.address, 300), email: str(t.email, 100) };
+}
 export async function submit(db, body, ip, env, fetchImpl = fetch, now = Date.now(), later = null) {
   const bad = { status: 400, body: { error: 'bad_request' } };
   const key = str(body?.key, 60), ref = str(body?.ref, 4).toUpperCase(), text = str(body?.text, 6000), name = str(body?.name, 80);
@@ -74,7 +81,7 @@ export async function submit(db, body, ip, env, fetchImpl = fetch, now = Date.no
   const row = {
     key, ref, kind: body.kind, name, org: str(body.org, 100), phone: str(body.phone, 30),
     need_date: /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date) && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().startsWith(date) ? date : null,
-    rush: body.rush === true, missing: (Array.isArray(body.missing) ? body.missing : []).slice(0, 8).map(x => str(x, 40)).filter(Boolean), body: text, ip_hash
+    rush: body.rush === true, missing: (Array.isArray(body.missing) ? body.missing : []).slice(0, 12).map(x => str(x, 40)).filter(Boolean), tax: taxOf(body.tax), body: text, ip_hash
   };
   const prev = await db.latest(key);
   // ส่งครั้งก่อนไม่สำเร็จกลางทาง = ใช้ใบเดิม / ส่งสำเร็จแล้วและแก้ใหม่ = ออกใบใหม่ที่อ้างถึงใบเดิม
@@ -167,6 +174,7 @@ function card(b, env, now, who) {
   const rows = [row('ลูกค้า', [b.name || '-', b.org].filter(Boolean).join(' · ')), row('ประเภท', KIND[b.kind] || '-')];
   if (b.phone) rows.push(row('โทร', b.phone));
   if (b.kind !== 'track') rows.push(row('ต้องการรับ', thDay(b.need_date)));
+  if (b.tax) rows.push(row('เอกสาร', b.tax.type === 'cash' ? 'เงินสด ไม่ต้องการใบกำกับภาษี' : `ใบกำกับภาษี · ${b.tax.name || 'ยังไม่ใส่ชื่อ'}`));
   if ((b.missing || []).length) rows.push(row('ยังขาด', b.missing.join(', ')));
   if (b.replaces) rows.push(row('หมายเหตุ', `ฉบับแก้ไขของ ${codeOf({ no: b.replaces })}`));
   if (who) { rows.unshift(...faces(who)); if (!who.sure) rows.push(row('ตรวจแชท', `เทียบเลข ${codeOf(b)} ในข้อความของลูกค้าอีกครั้ง`)); }
@@ -204,7 +212,7 @@ function cleanHolidays(v) {
   return out.every(x => isDay(x.from) && isDay(x.to) && x.from <= x.to && Date.parse(x.to) - Date.parse(x.from) <= 60 * DAY && x.th) ? out.sort((a, b) => (a.from < b.from ? -1 : 1)) : null;
 }
 // ข้อมูลหน้าทีม
-const pub = (b, urls) => ({ no: b.no, code: codeOf(b), ref: b.ref, status: b.status, tag: tagOf(b).t, kind: KIND[b.kind] || '', name: b.name, line: b.line_name || '', org: b.org, phone: b.phone, date: thDay(b.need_date), rush: b.rush, missing: b.missing, body: b.body, replaces: b.replaces ? codeOf({ no: b.replaces }) : '', by: b.handled_by, handledAt: b.handled_at, at: b.confirmed_at, image: urls[b.image_path] || '', files: (b.files || []).map(f => ({ label: f.label, url: urls[f.path] })).filter(f => f.url) });
+const pub = (b, urls) => ({ no: b.no, code: codeOf(b), ref: b.ref, status: b.status, tag: tagOf(b).t, kind: KIND[b.kind] || '', name: b.name, line: b.line_name || '', org: b.org, phone: b.phone, date: thDay(b.need_date), rush: b.rush, missing: b.missing, tax: b.tax || null, body: b.body, replaces: b.replaces ? codeOf({ no: b.replaces }) : '', by: b.handled_by, handledAt: b.handled_at, at: b.confirmed_at, image: urls[b.image_path] || '', files: (b.files || []).map(f => ({ label: f.label, url: urls[f.path] })).filter(f => f.url) });
 export async function team(db, body, env, fetchImpl = fetch, now = Date.now()) {
   if (!teamOk(env, body?.t, now)) return { status: 403, body: { error: 'expired' } };
   if (body.holidays !== undefined) {

@@ -7,6 +7,7 @@ button,input{font:inherit;min-height:44px;border-radius:8px;border:1.5px solid #
 #hd{margin-top:32px;border-top:1.5px solid #3d5386;padding-top:12px}#hl>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px;align-items:end;background:#12234d;border-radius:10px;padding:4px 14px 14px;margin:0 0 10px}#hl input{color-scheme:dark}
 article{background:#12234d;border-radius:10px;padding:16px;margin:0 0 14px;display:flex;gap:16px;flex-wrap:wrap}article.on{outline:2px solid #f3c64f}article>a{flex:0 0 130px}article>div{flex:1 1 260px;min-width:0}
 img{width:130px;height:180px;object-fit:cover;object-position:top;border-radius:6px;background:#fff;display:block}a.f,summary{color:#f3c64f;display:inline-block;padding:8px 14px 8px 0;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;margin:0}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tx{border:1.5px solid #3d5386;border-radius:8px;padding:8px 12px;margin:10px 0}.tx>div{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:6px 0}.tx span{min-width:0;overflow-wrap:anywhere}.tx small{display:block;color:#b9c4e4;font-size:13px}.tx button{flex:none;font-size:14px}
 </style></head><body><main><h1>PKCS Fast Track</h1><p class="s">ข้อมูลลูกค้า ใช้ภายในร้านเท่านั้น อย่าส่งต่อลิงก์นี้</p>
 <label for="who">ชื่อคุณ (ใช้บันทึกว่าใครรับเรื่อง)</label><input id="who" maxlength="40" autocomplete="name">
 <div class="r" id="tabs"></div><p id="m" role="status">กำลังโหลด…</p><div id="list"></div>
@@ -26,13 +27,18 @@ function draw(){
   $('list').replaceChildren(...l.map(b=>E('article',{className:b.no===focus?'on':''},
     b.image?E('a',{href:b.image,target:'_blank',rel:'noopener'},E('img',{src:b.image,alt:'ใบสรุป '+b.code,loading:'lazy'})):'',
     E('div',{},E('h2',{},`${b.code} · ${b.name||'-'}`),E('p',{},`${b.tag} · #${b.ref}`),E('p',{},[b.kind,b.org].filter(Boolean).join(' · ')),
-      b.line?E('p',{style:'color:#7fe0a3;font-weight:600'},'ชื่อ LINE: '+b.line):'',b.phone?E('a',{className:'f',href:'tel:'+b.phone.replace(/[^\d+]/g,'')},'โทร '+b.phone):'',E('p',{},'ต้องการรับ: '+b.date),
+      b.line?E('p',{style:'color:#7fe0a3;font-weight:600'},'ชื่อ LINE: '+b.line):'',b.phone?E('a',{className:'f',href:'tel:'+b.phone.replace(/[^\d+]/g,'')},'โทร '+b.phone):'',E('p',{},'ต้องการรับ: '+b.date),b.tax?taxView(b.tax):'',
       b.missing.length?E('p',{},'ยังขาด: '+b.missing.join(', ')):'',b.replaces?E('p',{},'ฉบับแก้ไขของ '+b.replaces):'',
       ...b.files.map(f=>E('a',{className:'f',href:f.url,target:'_blank',rel:'noopener'},'เปิด'+f.label)),
       E('details',{},E('summary',{},'ข้อความเต็ม'),E('pre',{},b.body)),
       E('div',{className:'r'},...T.slice(1).map(([k,t])=>{const x=E('button',{type:'button',onclick:()=>set(b,k)},t);x.setAttribute('aria-pressed',b.status===k);return x})),
       E('p',{className:'s'},`เข้ามา ${when(b.at)}${b.by?` · ล่าสุด ${b.by} ${when(b.handledAt)}`:''}`)))));
 }
+function taxView(t){
+  if(t.type==='cash')return E('p',{},'เอกสาร: เงินสด ไม่ต้องการใบกำกับภาษี');
+  const rows=[['ชื่อบริษัท',t.name],['เลขผู้เสียภาษี',t.id],['สาขา',t.branch==='00000'?'สำนักงานใหญ่ 00000':t.branch],['ที่อยู่',t.address],['อีเมล',t.email]].filter(x=>x[1]);
+  const cp=(b,v)=>navigator.clipboard.writeText(v).then(()=>{const o=b.textContent;b.textContent='คัดลอกแล้ว';setTimeout(()=>b.textContent=o,1500)}).catch(()=>{$('m').textContent='คัดลอกไม่ได้ กดค้างที่ข้อความแทน'});
+  return E('div',{className:'tx'},E('p',{style:'color:#f3c64f;font-weight:600'},'ใบกำกับภาษี'),...rows.map(([k,v])=>E('div',{},E('span',{},E('small',{},k),v),E('button',{type:'button',onclick:e=>cp(e.currentTarget,k==='สาขา'?t.branch:v)},'คัดลอก'))))}
 async function set(b,k){
   if(busy||b.status===k)return;const by=$('who').value.trim();if(!by){$('m').textContent='ใส่ชื่อคุณด้านบนก่อน';$('who').focus();return}
   busy=true;$('m').textContent='กำลังบันทึก…';try{await call({no:b.no,status:k,by});tab=k;draw();$('m').textContent=`บันทึก ${b.code} แล้ว`}catch(e){$('m').textContent='บันทึกไม่สำเร็จ ลองอีกครั้ง'}busy=false}
