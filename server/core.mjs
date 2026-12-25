@@ -174,6 +174,8 @@ function card(b, env, now, who) {
   const rows = [row('ลูกค้า', [b.name || '-', b.org].filter(Boolean).join(' · ')), row('ประเภท', KIND[b.kind] || '-')];
   if (b.phone) rows.push(row('โทร', b.phone));
   if (b.kind !== 'track') rows.push(row('ต้องการรับ', thDay(b.need_date)));
+  const eta = /^ประเมินเวลา: (.+)$/m.exec(b.body || '');
+  if (eta) rows.push(row('ประเมินเวลา', eta[1]));
   if (b.tax) rows.push(row('เอกสาร', b.tax.type === 'cash' ? 'เงินสด ไม่ต้องการใบกำกับภาษี' : `ใบกำกับภาษี · ${b.tax.name || 'ยังไม่ใส่ชื่อ'}`));
   if ((b.missing || []).length) rows.push(row('ยังขาด', b.missing.join(', ')));
   if (b.replaces) rows.push(row('หมายเหตุ', `ฉบับแก้ไขของ ${codeOf({ no: b.replaces })}`));

@@ -57,7 +57,7 @@ dialog button{min-height:46px;min-width:46px;padding:0 16px;border:1.5px solid #
 <h1 data-en="Brief us on your uniforms, any day, any time">บรีฟงานเสื้อและยูนิฟอร์ม ได้ทุกวัน ทุกเวลา</h1>
 <p data-en="Choose a product, add your logo and rough idea, and send it to us on LINE.">เลือกสินค้า ใส่โลโก้และแบบคร่าว ๆ แล้วส่งให้เราทาง LINE</p>
 <div id="hol" role="status"></div>
-<p><a href="#work" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 18px 8px 0" data-en="See our work">ดูผลงานของเรา</a><a href="#faq" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 0" data-en="Questions and answers">ถาม-ตอบทุกสินค้า</a></p>
+<p><a href="#work" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 18px 8px 0" data-en="See our work">ดูผลงานของเรา</a><a href="#etaBox" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 18px 8px 0" data-en="Will it be ready in time?">เช็กว่างานทันไหม</a><a href="#faq" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 0" data-en="Questions and answers">ถาม-ตอบทุกสินค้า</a></p>
 <svg id="shirt" viewBox="0 0 400 410" role="img" aria-label="ภาพตัวอย่างเสื้อ"></svg>
 <button class="ph" id="ph" type="button" hidden><img id="phi" alt=""></button>
 <div class="th" id="th"></div>
@@ -130,6 +130,21 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 <div><button type="button" class="link" id="add" data-en="+ Add another product">+ เพิ่มสินค้าอีกแบบ</button> &nbsp; <button type="button" class="link" id="del" data-en="Remove this one">ลบแบบนี้</button></div>
 </fieldset>
 
+<fieldset id="etaBox">
+<style>
+#eta{border:2px solid var(--line);border-radius:10px;background:var(--fill);padding:16px 18px;display:grid;gap:6px}#eta p{margin:0}
+#eta b{font-size:21px;line-height:1.35}#eta .d{font-size:17px;font-weight:600}
+#eta.ok{border-color:#4fce86}#eta.ok b{color:#7fe0a3}#eta.mid{border-color:var(--gold)}#eta.mid b{color:var(--gold)}#eta.no{border-color:#ff9d8a}#eta.no b{color:#ffb3a3}
+#eta .hold{border-top:1.5px solid var(--line);margin-top:6px;padding-top:12px}
+#eta button{justify-self:start;min-height:46px;padding:6px 15px;border:1.5px solid var(--gold);border-radius:8px;background:none;color:var(--gold);font-weight:600;text-align:start}
+#etaS{display:block;font-size:14px;color:var(--soft)}
+</style>
+<h2 data-en="Will it be ready in time?">เช็กว่างานทันไหม</h2>
+<div id="dateBox"><label for="date" data-en="When do you need it?">ต้องการรับสินค้าวันไหน</label><input id="date" type="date"></div>
+<div id="eta" aria-live="polite"></div>
+<p id="rush" class="err" hidden data-en="That’s soon. We’ll mark your brief urgent and check the production queue before confirming.">วันที่ต้องการใกล้มาก เราจะติดป้ายงานด่วนให้ และเช็กคิวผลิตก่อนยืนยันกับคุณ</p>
+</fieldset>
+
 <fieldset id="skBox">
 <style>
 #skw{position:relative}#skOn{position:absolute;inset:0;margin:auto;width:fit-content;height:52px;border:0;box-shadow:0 4px 18px #0006}#skT{display:grid;gap:8px}
@@ -156,9 +171,7 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 <div><label for="name" data-en="Contact name">ชื่อผู้ติดต่อ</label><input id="name" autocomplete="name" maxlength="80"></div>
 <div><label for="org" data-en="Company / hotel (optional)">บริษัท / โรงแรม (ถ้ามี)</label><input id="org" autocomplete="organization" maxlength="100"></div>
 <div><label for="phone" data-en="Phone (optional)">เบอร์โทร (ถ้ามี)</label><input id="phone" type="tel" autocomplete="tel" maxlength="30"></div>
-<div id="dateBox"><label for="date" data-en="Date needed">วันที่ต้องการรับสินค้า</label><input id="date" type="date"></div>
 </div>
-<p id="rush" class="err" hidden data-en="That’s soon. We’ll mark your brief urgent and check the production queue before confirming.">วันที่ต้องการใกล้มาก เราจะติดป้ายงานด่วนให้ และเช็กคิวผลิตก่อนยืนยันกับคุณ</p>
 <div><label for="note" id="noteL"></label><textarea id="note" maxlength="400"></textarea></div>
 </fieldset>
 
@@ -191,7 +204,7 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 <p><a class="link" style="display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://line.me/R/ti/p/%40phuketcolourscreen" data-en="Add us on LINE: @phuketcolourscreen">เพิ่มเพื่อน LINE @phuketcolourscreen</a></p>
 </fieldset>
 </form>
-<div class="bar"><div><b id="total"></b><div id="err" class="err" role="alert"></div></div><a class="send" id="send" target="_blank" rel="noopener" href="https://line.me/R/ti/p/%40phuketcolourscreen" data-en="Send on LINE">ส่งทาง LINE</a></div>
+<div class="bar"><div><b id="total"></b><small id="etaS"></small><div id="err" class="err" role="alert"></div></div><a class="send" id="send" target="_blank" rel="noopener" href="https://line.me/R/ti/p/%40phuketcolourscreen" data-en="Send on LINE">ส่งทาง LINE</a></div>
 </div>
 </main>
 <style>
@@ -379,7 +392,41 @@ function svgOf(x){
      :`<rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[2]*.6}" rx="4" fill="none" stroke="${dark?'#fff':'#222'}" stroke-dasharray="5 4" stroke-width="1.6"/><text x="${p[0]+p[2]/2}" y="${p[1]+p[2]*.3}" dominant-baseline="central" text-anchor="middle" font-size="${p[2]*.29}" font-weight="700" fill="${dark?'#fff':'#222'}">LOGO</text>`}
   return d;
 }
-const rush=()=>!!S.date&&at0(S.date)<at0(nextDay())+11*DAY&&S.kind!=='track';
+// Lead times in working days, from the shop (25 Dec 2026). Over 100 pieces adds 3-5 days.
+const CUT=['polo-custom','jkc','shop'],LEAD={cut:[25,30],sub:[15,20],gift:[15,20],silk:[7,7],emb:[7,10],dft:[3,5],any:[7,10]};
+const leadOf=(x,tech)=>LEAD[CUT.includes(x.p)?'cut':['cap','gift'].includes(pr(x).g)?'gift':pr(x).g==='sport'||x.tech==='sub'?'sub':tech||x.tech]||LEAD.any;
+const addDays=(d,n)=>{for(let i=0;i<n;i++)d=after(d);return d};
+// Work starts once the design is confirmed: the next opening day, so a brief sent now never counts today
+const startDay=()=>isOpen()?after(iso(bk())):nextDay();
+const lead=tech=>{const many=S.items.reduce((a,x)=>a+qty(x),0)>100,a=S.items.map(x=>leadOf(x,tech));return[Math.max(...a.map(v=>v[0]))+(many?3:0),Math.max(...a.map(v=>v[1]))+(many?5:0)]};
+function eta(tech){
+  if(S.kind==='track'||S.kind==='help')return null;
+  const d0=startDay(),[a,b]=lead(tech),x=addDays(d0,a),y=addDays(d0,b);
+  return{d0,a,b,x,y,v:!S.date?'':S.date>=y?'ok':S.date>=x?'mid':'no'};
+}
+const longHol=()=>{const a=iso(bk()),b=startDay();return HOL.some(h=>h.from<=b&&h.to>=a)};
+const span=(x,y,f)=>x===y?f(x):x.slice(0,7)===y.slice(0,7)?`${+x.slice(8)}–${f(y)}`:`${f(x)} – ${f(y)}`;
+const dth=d=>new Intl.DateTimeFormat('th-TH-u-ca-gregory',{timeZone:'UTC',day:'numeric',month:'short'}).format(at0(d));
+const etaLine=()=>{const e=eta();return e?`ประเมินเวลา: ${{ok:'ทันตามคิวปกติ · ',mid:'มีโอกาสทัน ต้องยืนยันคิว · ',no:'ไม่ทันคิวปกติ ขอเช็กงานเร่ง · ','':''}[e.v]}เสร็จประมาณ ${span(e.x,e.y,dth)} (ถ้ายืนยันแบบ ${dth(e.d0)})`:''};
+function paintEta(){
+  const e=eta(),B=$('eta');$('etaS').textContent='';
+  const hold=longHol()?`<p class="hold">${L(`🔒 ส่งบรีฟตอนนี้ เราเก็บคิวให้ถึง${dt(after(startDay()),1)} ยังไม่ต้องมัดจำ`,`🔒 Send your brief now and we’ll hold your place in the queue until ${dt(after(startDay()),1)}. No deposit yet.`)}</p>`:'';
+  B.className=e?e.v:'';B.hidden=!e&&!hold;
+  if(!e){B.innerHTML=hold.replace(' class="hold"','');return}
+  const f=d=>d?dt(d):'',w=span(e.x,e.y,f),n=e.a===e.b?e.a:`${e.a}–${e.b}`,d0=dt(e.d0,1),done=`<p class="d">${L(`เสร็จประมาณ ${w}`,`Ready around ${w}`)}</p>`;
+  const say={
+    '':[L(`งานนี้ใช้ประมาณ ${n} วันทำการ`,`This takes about ${n} working days`),done+`<p>${L('ใส่วันที่ต้องการรับ แล้วเราบอกทันทีว่าทันไหม','Add the date you need it and we’ll tell you right away if it fits.')}</p>`],
+    ok:[L('✓ ทันค่ะ รอเราได้เลย','✓ Yes, we can make it'),done+`<p>${L(`ทันวันที่คุณต้องการ (${f(S.date)}) ตามคิวปกติ`,`In time for ${f(S.date)} on our normal schedule.`)}</p>`],
+    mid:[L('มีโอกาสทัน จองคิวไว้ก่อนได้เลย','Likely, so reserve your place now'),done+`<p>${L(`วันที่ต้องการ (${f(S.date)}) ค่อนข้างพอดี ทีมงานจะเช็กคิวและยืนยัน${d0}`,`Your date (${f(S.date)}) is close. We’ll check the queue and confirm on ${d0}.`)}</p>`],
+    no:S.date<e.d0?[L('วันที่ต้องการ ร้านยังไม่เปิด','We’re closed on that date'),`<p>${L(`เราเริ่มงานได้เร็วที่สุด${d0} คิวปกติเสร็จประมาณ ${w} ถ้าเลื่อนวันรับได้ รอเราได้เลย`,`The earliest we can start is ${d0}, ready around ${w}. If your date can move, we’d love to help.`)}</p>`]
+      :[L('คิวปกติไม่ทัน แต่ขอคิวเร่งได้','Not on the normal schedule, but you can ask for rush'),done+`<p>${L(`เรารับงานเร่ง เจ้าหน้าที่ต้องเช็กคิวก่อน และจะตอบคุณ${d0}`,`We do take rush jobs. Our staff need to check the queue and will answer you on ${d0}.`)}</p>`]
+  }[e.v];
+  let alt='';
+  if((e.v==='no'||e.v==='mid')&&S.items.every(x=>!CUT.includes(x.p)&&!['cap','gift','sport'].includes(pr(x).g)&&x.pos!=='none')&&S.items.some(x=>x.tech!=='dft')){const q=eta('dft');if(q.v==='ok')alt=`<button type="button" id="toDft">${L(`เปลี่ยนเป็นสกรีน DFT ทันค่ะ (เสร็จประมาณ ${span(q.x,q.y,f)})`,`Switch to DFT print and we can make it (around ${span(q.x,q.y,f)})`)}</button>`}
+  B.innerHTML=`<b>${say[0]}</b>${say[1]}${alt}${hold}<p class="hint">${L(`นับ ${n} วันทำการ หลังยืนยันแบบ${d0} ทีมงานจะยืนยันวันจริงในใบเสนอราคา`,`Counts ${n} working days after you confirm the design on ${d0}. Your quote will carry the final date.`)}</p>`;
+  $('etaS').textContent=L('เสร็จประมาณ ','Ready ~')+w;
+}
+const rush=()=>S.kind==='help'?!!S.date&&at0(S.date)<at0(nextDay())+11*DAY:eta()?.v==='no';
 function lines(x){
   const p=pr(x),a=[];
   if(p.col)a.push('สี '+cname(x,1)+(p.trim?' / ปก-แขน '+(x.trim<0?'สีเดียวกัน':'เบอร์ '+p.col[x.trim][0]):''));
@@ -420,6 +467,7 @@ function text(){
   if(S.phone.trim())o.push('โทร: '+S.phone.trim());
   if(!track){
     o.push('ต้องการรับ: '+(S.date?S.date.split('-').reverse().join('/'):'ยังไม่ระบุ'));
+    if(etaLine())o.push(etaLine());
     if(S.kind==='help')o.push('',...helpLines());
     else S.items.forEach((x,i)=>{
       o.push('',`${i+1}) ${pr(x).th} ${qty(x)} ${UNIT[pr(x).unit||0][0]}`,...lines(x));
@@ -443,7 +491,7 @@ function draw(){
   shop();
   $('lang').textContent=L('English','ภาษาไทย');
   paintKind();paintUse();paintDoc();paintBr();paintGroup();product();
-  $('dateBox').hidden=$('skBox').hidden=$('docBox').hidden=S.kind==='track';$('taxBox').style.display=S.doc==='tax'?'grid':'none';$('taxBox').hidden=S.doc!=='tax';$('brnBox').hidden=S.br==='0';$('itemsBox').hidden=S.kind==='track'||S.kind==='help';$('helpBox').hidden=S.kind!=='help';
+  $('etaBox').hidden=$('skBox').hidden=$('docBox').hidden=S.kind==='track';$('taxBox').style.display=S.doc==='tax'?'grid':'none';$('taxBox').hidden=S.doc!=='tax';$('brnBox').hidden=S.br==='0';$('itemsBox').hidden=S.kind==='track'||S.kind==='help';$('helpBox').hidden=S.kind!=='help';
   $('tabs').hidden=S.items.length<2;$('del').hidden=S.items.length<2;
   $('add').hidden=S.items.length>=6;
   $('tabs').innerHTML=S.items.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S.cur}">${i+1}. ${L(pr(x).th,pr(x).en)}</button>`).join('');
@@ -462,7 +510,7 @@ const p=pr(x);
   $('capB').textContent=(p.col?L('สี','')+cname(x):'')+(moq(x)&&qty(x)&&qty(x)<moq(x)?L(` · ต่ำกว่าขั้นต่ำ ${moq(x)} ${un(x)} ร้านจะแนะนำทางเลือกให้`,` · below the ${moq(x)}-piece minimum, we’ll suggest options`):'');
   $('total').textContent=S.kind==='track'||S.kind==='help'?'':n?L(`รวม ${n.toLocaleString()} ชิ้น`,`${n.toLocaleString()} pcs in total`):'';
   const ms=missing();$('miss').textContent=S.kind==='track'?'':ms.length?L('เพิ่มข้อมูลเหล่านี้ได้จะเริ่มงานเร็วขึ้น: ','Adding these helps us start faster: ')+ms.join(', '):L('ข้อมูลครบ พร้อมส่งให้ร้านแล้ว','All set, ready to send.');
-  $('rush').hidden=!rush();
+  $('rush').hidden=!(rush()&&S.kind==='help');paintEta();
   const m=text();$('msg').textContent=m;
   $('send').href=`https://line.me/R/oaMessage/${OA}/?${encodeURIComponent(m)}`;
   save();
@@ -515,6 +563,7 @@ $('pcX').onclick=()=>$('pc').close();
 // If that fails, the customer still sends the text on LINE as before.
 const asJpg=async(c,max)=>{for(let q=.86;;q-=.12){const u=c.toDataURL('image/jpeg',q);if(u.length<max||q<.4)return u}};
 const small=async u=>{if(u.length<900000&&/^data:image\/(png|jpeg|webp)/.test(u))return u;const m=await load(u);if(!m)return'';const k=Math.min(1,1400/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.max(1,m.width*k);c.height=Math.max(1,m.height*k);const g=c.getContext('2d');g.fillStyle='#ccd2e3';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);return asJpg(c,1200000)};
+$('eta').addEventListener('click',e=>{if(e.target.id==='toDft'){S.items.forEach(x=>x.tech='dft');draw()}});
 let sending=false;
 async function deliver(){
   if(code)return true;
@@ -538,7 +587,7 @@ $('send').addEventListener('click',async e=>{
   if(!phone){$('go').close();return onPc(m,true,ok)}
   put(m);
   $('goT').textContent=ok?L(`บรีฟ ${code} พร้อมส่ง`,`Brief ${code} is ready`):L('พร้อมส่งทาง LINE','Ready to send on LINE');
-  $('goP').textContent=ok?L('ร้านได้รับบรีฟแล้ว เปิด LINE แล้วกดส่งข้อความ เพื่อให้เราติดต่อกลับในแชทของคุณได้ ทีมงานจะติดต่อกลับ'+when(),'The shop has your brief. Open LINE and send the message so we can reply in your chat. We’ll get back to you '+when()+'.'):L('เปิด LINE กดส่งข้อความ แล้วแนบใบสรุปที่เป็นรูปและไฟล์โลโก้ต่อในแชท','Open LINE, send the message, then attach your picture summary and logo file in the chat.');
+  $('goP').textContent=ok?L('ร้านได้รับบรีฟแล้ว เปิด LINE แล้วกดส่งข้อความ เพื่อให้เราติดต่อกลับในแชทของคุณได้ ทีมงานจะติดต่อกลับ'+when()+(longHol()?` เราเก็บคิวให้ถึง${dt(after(startDay()),1)}`:''),'The shop has your brief. Open LINE and send the message so we can reply in your chat. We’ll get back to you '+when()+'.'+(longHol()?` Your place is held until ${dt(after(startDay()),1)}.`:'')):L('เปิด LINE กดส่งข้อความ แล้วแนบใบสรุปที่เป็นรูปและไฟล์โลโก้ต่อในแชท','Open LINE, send the message, then attach your picture summary and logo file in the chat.');
   $('goA').href=oaLink();$('goA').hidden=$('goX').hidden=false;$('goA').focus();
   if(/ Line\//.test(navigator.userAgent)&&!framed)location.href=oaLink();
 });
@@ -608,6 +657,7 @@ async function summary(){
   T(text().split('\n')[0].replace(/^[^ ]+ /,''),M,W-2*M,34,1,rush()?'#c22a0e':'#8a6200');
   T([S.name.trim()||'-',S.org.trim(),S.phone.trim()].filter(Boolean).join(' · '),M,W-2*M,30,1);
   if(S.kind!=='track')T('ต้องการรับ: '+(S.date?S.date.split('-').reverse().join('/'):'ยังไม่ระบุ'),M,W-2*M,28);
+  if(etaLine())T(etaLine(),M,W-2*M,28,1,{ok:'#13693d',no:'#c22a0e'}[eta().v]||'#8a6200');
   if(docLines().length){rule();T(docLines()[0],M,W-2*M,28,1);for(const l of docLines().slice(1))T(l,M,W-2*M,28)}
   if(S.kind==='help'){rule();for(const l of helpLines())T(l,M,W-2*M,28)}
   else if(S.kind!=='track')for(const[i,x]of S.items.entries()){
@@ -703,7 +753,7 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 // Links from the shop site: ?g=polo opens a product group, ?lang=en picks the language
 {const u=new URLSearchParams(location.search),go=u.get('g'),x=P.find(p=>p.g===go);const k=KIND.some(q=>q[0]===u.get('k'))?u.get('k'):'';if(S&&(x||k||['th','en'].includes(u.get('lang')))){if(k)S.kind=k;if(['th','en'].includes(u.get('lang')))S.lang=u.get('lang');if(x){if(S.kind==='track'||S.kind==='help')S.kind='new';if(pr(it()).g!==go){if(qty(it())&&S.items.length<6){S.items.push(mkItem(x.id));S.cur=S.items.length-1}else swap(x.id)}}draw();if(x||k)setTimeout(()=>(k==='track'?$('name').closest('fieldset'):k?$('f'):$('itemsBox')).scrollIntoView(),300);history.replaceState(null,'',location.pathname+location.hash)}}
 {const sk=()=>{if(location.hash!=='#skBox'||!S)return;if(S.kind==='track'){S.kind='new';draw()}setTimeout(()=>$('skBox').scrollIntoView(),300)};sk();addEventListener('hashchange',sk)}
-fetch(API+'/info',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.holidays)){HOL=j.holidays;faqL='';const c=code;shop();faq();$('rush').hidden=!rush();if(!c)live()}}).catch(()=>{});
+fetch(API+'/info',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.holidays)){HOL=j.holidays;faqL='';const c=code;shop();faq();if(!c)live()}}).catch(()=>{});
 }
 </script>
 </body>
