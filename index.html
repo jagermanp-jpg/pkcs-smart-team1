@@ -155,7 +155,8 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 #refs img{width:100%;height:100%;object-fit:cover;display:block}#refs span{position:absolute;right:0;top:0;background:#11183a;color:#fff;width:26px;height:26px;line-height:26px}
 </style>
 <h2 data-en="Rough design (optional)">แบบคร่าว ๆ (ถ้ามี)</h2>
-<p class="hint" data-en="Place your logo on the shirt and draw where stripes or text should go. It doesn’t have to be neat.">วางโลโก้ของคุณบนเสื้อ แล้ววาดแถบสีหรือข้อความที่อยากได้ ไม่ต้องสวยก็ได้</p>
+<p class="hint" data-en="Pick a template, place your logo and draw where stripes or text should go. It doesn’t have to be neat.">เลือกแม่แบบสินค้า วางโลโก้ แล้ววาดแถบสีหรือข้อความที่อยากได้ ไม่ต้องสวยก็ได้</p>
+<div class="opts" id="tpl" role="group" aria-label="แม่แบบสินค้า"></div>
 <div id="skw"><canvas id="sk" width="1000" height="600" role="img" aria-label="กระดานวาดแบบเสื้อ ด้านหน้าและด้านหลัง"></canvas><button type="button" class="send" id="skOn"></button></div>
 <div id="skT" hidden><div class="opts" id="pens"></div><p class="hint" id="skH"></p></div>
 <div class="opts" id="lgs"></div>
@@ -291,7 +292,7 @@ const UNIT=[['ตัว','pcs'],['ใบ','pcs'],['ผืน','pcs'],['คัน
 const PM=Object.fromEntries(P.map(p=>[p.id,p]));
 const mkItem=id=>({p:id,color:0,trim:-1,txt:'',opt:{},tech:['sub','bas','blan','shorts','pillow'].includes(id)?'sub':'any',pos:'left',sizes:{},approx:'',budget:''});
 const item=()=>({...mkItem('polo-tk'),color:6});
-const fresh=()=>({lang:'th',kind:'new',cur:0,items:[item()],id:Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0'),key:[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''),name:'',org:'',phone:'',date:'',note:'',want:'',people:'',cash:'',word:'',doc:'',br:'0',tname:'',tid:'',brn:'',taddr:'',mail:'',use:0,sk:[],like:[],lg:[]});
+const fresh=()=>({lang:'th',kind:'new',cur:0,items:[item()],id:Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0'),key:[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''),name:'',org:'',phone:'',date:'',note:'',want:'',people:'',cash:'',word:'',doc:'',br:'0',tname:'',tid:'',brn:'',taddr:'',mail:'',use:0,sk:[],like:[],lg:[],tp:'',tpP:'',dz:{}});
 let S,logo='',code='',logoImg=null;
 const FIELDS=['name','org','phone','date','note','want','people','cash','word','tname','tid','brn','taddr','mail'];
 const USE=[['0','โรงแรม / รีสอร์ต','Hotel / resort'],['1','ร้านอาหาร / คาเฟ่','Restaurant / café'],['2','บริษัท / สำนักงาน','Company / office'],['3','ทีมกีฬา / กิจกรรม','Sports team / event'],['4','ช่าง / โรงงาน','Workshop / factory'],['5','โรงเรียน / หน่วยงาน','School / organisation'],['6','ของแจก / ของขวัญ','Giveaways / gifts'],['7','อื่น ๆ','Other']];
@@ -477,7 +478,7 @@ function text(){
   if(!track&&S.word.trim())o.push('','ข้อความบนสินค้า: '+S.word.trim());
   if(!track&&S.like.length)o.push('','ผลงานที่ชอบ: '+S.like.map(c=>{const g=GAL.find(x=>x[0]===c);return c+' '+g[3]}).join(', '));
   if(code){if(logo&&!track)o.push('','📎 จะส่งไฟล์โลโก้ต้นฉบับในแชทนี้')}
-  else if(!track&&(hasSk()||refs.length||logo))o.push('','📎 จะส่งในแชท: ใบสรุปเป็นรูป'+(hasSk()?' (มีแบบร่าง)':'')+(refs.length?` + รูปอ้างอิง ${refs.length}`:'')+(logo?' + ไฟล์โลโก้':''));
+  else if(!track&&(hasSk()||refs.length||logo))o.push('','📎 จะส่งในแชท: ใบสรุปเป็นรูป'+(hasSk()?` (มีแบบร่าง: ${boards().map(b=>b.t.th).join(', ')})`:'')+(refs.length?` + รูปอ้างอิง ${refs.length}`:'')+(logo?' + ไฟล์โลโก้':''));
   if(missing(1).length)o.push('','ยังขาด: '+missing(1).join(', '));
   if(S.note.trim())o.push('',(track?'รายละเอียด: ':'หมายเหตุ: ')+S.note.trim());
   if(S.lang==='en')o.push('','(Customer prefers English)');
@@ -500,7 +501,7 @@ function draw(){
   for(const k of['approx','budget','txt'])if($(k).value!==it()[k])$(k).value=it()[k];
   shirt();live();
   if(it().p!==flast||S.lang!==faqL){faqL=S.lang;faq()}
-  drawPens();drawRefs();drawSk();tools();work();
+  drawPens();drawRefs();syncT();paintT();drawSk();tools();work();
 }
 function live(){
   {const n=dig(S.tid).length;$('tidH').textContent=!n?'':n<13?L(`ใส่แล้ว ${n} จาก 13 หลัก`,`${n} of 13 digits`):tidOk(S.tid)?L('✓ เลขถูกต้องตามรูปแบบ','✓ Valid format'):L('เลขนี้ไม่ตรงรูปแบบ ลองตรวจอีกครั้ง','This number doesn’t look right. Please check it.');$('tidH').style.color=n>=13&&!tidOk(S.tid)?'#ff9d8a':''}
@@ -524,7 +525,10 @@ $('f').addEventListener('input',e=>{
   else if(FIELDS.includes(t.id)){if(t.id==='people'||t.id==='cash')t.value=t.value.replace(/\D/g,'');if(t.id==='tid')t.value=t.value.replace(/[^\d\s-]/g,'');if(t.id==='brn')t.value=dig(t.value);S[t.id]=t.value}
   t.removeAttribute('aria-invalid');$('err').textContent='';live();
 });
-const hasSk=()=>S.sk.length>0||(!!logoImg&&S.lg.length>0);
+const full=d=>d.sk.length>0||(!!logoImg&&d.lg.length>0);
+// Every template keeps its own drawing, so one brief can hold a shirt, a cap and an umbrella
+const boards=()=>TPL.map(t=>({t,...(t.id===S.tp?{sk:S.sk,lg:S.lg}:S.dz[t.id]||{sk:[],lg:[]})})).filter(full);
+const hasSk=()=>boards().length>0;
 function readLogo(f,done){if(!f)return;const r=new FileReader();r.onload=async()=>{logo=String(r.result).startsWith('data:image/')?r.result.replace(/["<>]/g,''):'';logoImg=logo?await load(logo):null;if(!logoImg){logo='';$('err').textContent=L('เปิดไฟล์นี้ไม่ได้ ใช้ PNG หรือ JPG แทน แล้วส่งไฟล์ต้นฉบับในแชท LINE','We couldn’t open this file. Use a PNG or JPG, and send the original on LINE.')}else if(it().pos==='none')it().pos='left';if(logoImg&&done)done();draw()};r.readAsDataURL(f)}
 $('logo').addEventListener('change',e=>{readLogo(e.target.files[0]);e.target.value=''});
 $('logo2').addEventListener('change',e=>{readLogo(e.target.files[0],()=>{if(!S.lg.length)place(0)});e.target.value=''});
@@ -596,32 +600,67 @@ $('fask').addEventListener('click',e=>{if(!phone){e.preventDefault();onPc(askTex
 // rough sketch
 const PEN=[['#11183a','ดำ','Black'],['#d0212b','แดง','Red'],['#1f3fd6','น้ำเงิน','Blue'],['#13804a','เขียว','Green'],['#f0a500','เหลือง','Yellow']];
 let pen=0,cur=null;const cx=$('sk').getContext('2d');
-const TEE=new Path2D('M142 48L92 70Q78 78 70 92L24 160L80 196L106 164V376Q200 394 294 376V164L320 196L376 160L330 92Q322 78 308 70L258 48Q200 88 142 48Z');
-function drawSk(){
-  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#fff';cx.fillRect(0,0,1000,600);
-  for(const k of[0,1]){cx.setTransform(1.25,0,0,1.25,k*500,20);cx.fillStyle='#f3f5fc';cx.fill(TEE);cx.strokeStyle='#9aa3c4';cx.lineWidth=2;cx.stroke(TEE);if(k){cx.beginPath();cx.moveTo(142,48);cx.quadraticCurveTo(200,62,258,48);cx.stroke()}}
-  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#555c7d';cx.font='600 24px Anuphan,"Noto Sans Thai",sans-serif';cx.textAlign='center';cx.fillText('ด้านหน้า / Front',250,565);cx.fillText('ด้านหลัง / Back',750,565);
-  cx.lineCap=cx.lineJoin='round';cx.lineWidth=6;
-  if(logoImg)S.lg.forEach((g,i)=>{const b=box(g);cx.drawImage(logoImg,b[0],b[1],b[2],b[3]);if(on&&i===lsel){cx.setLineDash([10,7]);cx.lineWidth=3;cx.strokeStyle='#8a6200';cx.strokeRect(b[0]-6,b[1]-6,b[2]+12,b[3]+12);cx.setLineDash([]);cx.lineWidth=6}});
-  for(const s of S.sk){cx.strokeStyle=PEN[s.c][0];cx.beginPath();const p=s.p;cx.moveTo(p[0],p[1]);if(p.length<4)cx.lineTo(p[0]+.1,p[1]);for(let i=2;i<p.length;i+=2)cx.lineTo(p[i],p[i+1]);cx.stroke()}
+const TB='M142 48L92 70Q78 78 70 92L24 160L80 196L106 164V376Q200 394 294 376V164L320 196L376 160L330 92Q322 78 308 70L258 48Q200 88 142 48Z',
+LB='M142 48L92 70Q76 80 70 100L26 346L70 358L106 190V376Q200 394 294 376V190L330 358L374 346L330 100Q324 80 308 70L258 48Q200 88 142 48Z',
+CR='M90 236Q90 90 200 84Q310 90 310 236',NB='M142 48Q200 62 258 48',CO='M142 48Q200 38 258 48L240 102L200 72L160 102Z',CB='M142 48Q200 38 258 48L254 68Q200 88 146 68Z',DOT=(...a)=>a.map(([x,y])=>`M${x-3} ${y}a3 3 0 1 0 6 0a3 3 0 1 0-6 0`).join(''),OCT=[...Array(8)].map((_,i)=>[200+172*Math.cos((i+.5)*Math.PI/4),212+172*Math.sin((i+.5)*Math.PI/4)].map(Math.round));
+// One template = front paths, back paths (first is filled, "+" also fills), logo spots [x, y, size] on the 1000 x 600 board
+const TPL=[
+ {id:'tee',th:'เสื้อยืด',en:'T-shirt',f:[TB],b:[TB,NB],l:[322,205,80],m:[750,190,170]},
+ {id:'polo',th:'เสื้อโปโล',en:'Polo',f:[TB,'+'+CO,'M187 82V158H213V82',DOT([200,104],[200,124],[200,144]),'M31 149L88 185','M369 149L312 185'],b:[TB,'+'+CB,'M31 149L88 185','M369 149L312 185'],l:[322,215,80],m:[750,205,170]},
+ {id:'shop',th:'เสื้อช่าง',en:'Work shirt',f:[TB,'+'+CO,'M200 72V388',DOT([208,110],[208,160],[208,210],[208,260],[208,310]),'+M122 160H178V222L150 232L122 222Z','M122 176H178','+M222 160H278V222L250 232L222 222Z','M222 176H278'],b:[TB,'+'+CB,'M88 104Q200 122 312 104'],l:[322,182,64],m:[750,235,190]},
+ {id:'bag',th:'กระเป๋าผ้า',en:'Tote bag',f:['M88 160H312L306 404H94Z','M138 184V108Q138 44 200 44Q262 44 262 108V184','M152 184V110Q152 58 200 58Q248 58 248 110V184','M88 176H312'],b:['M88 160H312L306 404H94Z','M138 184V108Q138 44 200 44Q262 44 262 108V184','M152 184V110Q152 58 200 58Q248 58 248 110V184','M88 176H312'],l:[250,390,170],m:[750,390,170]},
+ {id:'cap',th:'หมวกแก๊ป',en:'Cap',f:[CR+'Q200 208 90 236Z','M146 100Q122 160 126 226','M254 100Q278 160 274 226','M190 85Q200 74 210 85','+M86 236Q200 206 314 236Q356 290 340 322Q200 262 60 322Q44 290 86 236Z'],b:[CR+'Q200 254 90 236Z','M200 84V176','M190 85Q200 74 210 85','+M152 243Q152 176 200 176Q248 176 248 243Q200 248 152 243Z','M154 226H246','M154 238H246'],l:[250,205,110],m:[750,195,80]},
+ {id:'umb',th:'ร่ม',en:'Umbrella',c:['มุมบน / Top','ด้านข้าง / Side'],f:['M'+OCT.map(p=>p.join(' ')).join('L')+'Z',...OCT.map(p=>`M200 212L${p.join(' ')}`),DOT([200,212])],b:['M30 216Q60 72 200 64Q340 72 370 216Q342 194 313 216Q285 194 257 216Q228 194 200 216Q172 194 143 216Q115 194 87 216Q58 194 30 216Z','M200 64V46','M200 64Q142 110 143 216','M200 64Q258 110 257 216','M200 216V372Q200 398 222 398Q244 398 244 374'],l:[250,400,90],m:[750,195,80]},
+ {id:'long',th:'เสื้อแขนยาว',en:'Long sleeve',f:[LB],b:[LB,NB],l:[322,205,80],m:[750,190,170]},
+ {id:'shirt',th:'เสื้อเชิ้ต',en:'Shirt',f:[LB,'+'+CO,'M193 74V389','M207 74V389',DOT([200,110],[200,160],[200,210],[200,260],[200,310],[200,360]),'M30 324L76 336','M370 324L324 336','+M226 160H276V214L251 224L226 214Z'],b:[LB,'+'+CB,'M88 108Q200 126 312 108','M30 324L76 336','M370 324L324 336'],l:[322,182,64],m:[750,235,190]},
+ {id:'jacket',th:'แจ็กเก็ต',en:'Jacket',f:[LB,'+M142 48Q144 30 152 26Q200 40 248 26Q256 30 258 48Q200 88 142 48Z','M197 72V388','M203 72V388','M106 358Q200 376 294 358','M130 270L148 322','M270 270L252 322','M31 322L77 334','M369 322L323 334'],b:[LB,'+M142 48Q144 30 152 26Q200 34 248 26Q256 30 258 48Q200 64 142 48Z','M106 358Q200 376 294 358','M31 322L77 334','M369 322L323 334'],l:[322,205,80],m:[750,215,190]},
+ {id:'tank',th:'เสื้อแขนกุด / บาส',en:'Sleeveless',f:['M148 48L116 56Q128 140 96 180V376Q200 394 304 376V180Q272 140 284 56L252 48Q200 124 148 48Z'],b:['M148 48L116 56Q128 140 96 180V376Q200 394 304 376V180Q272 140 284 56L252 48Q200 84 148 48Z'],l:[250,260,130],m:[750,250,170]},
+ {id:'pants',th:'กางเกงขายาว',en:'Trousers',f:['M122 40H278L304 404H220L200 170L180 404H96Z','M120 62H280','M200 62V170','M126 70Q150 84 152 40','M274 70Q250 84 248 40','+M96 236H138V294H92Z','+M304 236H262V294H308Z'],b:['M122 40H278L304 404H220L200 170L180 404H96Z','M120 62H280','M200 62V170','+M136 84H182V132L159 142L136 132Z','+M218 84H264V132L241 142L218 132Z'],l:[330,250,60],m:[699,165,50]},
+ {id:'shorts',th:'กางเกงขาสั้น',en:'Shorts',f:['M112 80H288L326 316H212L200 214L188 316H74Z','M109 104H291','M192 104L186 134','M208 104L214 134'],b:['M112 80H288L326 316H212L200 214L188 316H74Z','M109 104H291','M200 104V214'],l:[340,330,70],m:[840,330,70]},
+ {id:'apron',th:'ผ้ากันเปื้อน',en:'Apron',f:['M140 56H260Q264 132 330 172V396H70V172Q136 132 140 56Z','M146 56Q150 24 200 24Q250 24 254 56','M70 184L28 214','M330 184L372 214','+M122 262H278V338H122Z','M200 262V338'],b:['M140 56H260Q264 132 330 172V396H70V172Q136 132 140 56Z','M146 56Q150 24 200 24Q250 24 254 56','M70 184L28 214','M330 184L372 214'],l:[250,205,130],m:[750,300,170]},
+ {id:'bucket',th:'หมวกบัคเก็ต',en:'Bucket hat',f:['M124 106Q200 88 276 106L298 226Q200 244 102 226Z','+M102 226Q200 244 298 226L352 312Q200 362 48 312Z','M88 250Q200 272 312 250','M72 280Q200 314 328 280'],b:['M124 106Q200 88 276 106L298 226Q200 244 102 226Z','+M102 226Q200 244 298 226L352 312Q200 362 48 312Z','M88 250Q200 272 312 250','M72 280Q200 314 328 280'],l:[250,230,110],m:[750,230,110]},
+ {id:'pillow',th:'หมอนอิง',en:'Cushion',f:['M62 66Q200 84 338 66Q320 212 338 358Q200 340 62 358Q80 212 62 66Z'],b:['M62 66Q200 84 338 66Q320 212 338 358Q200 340 62 358Q80 212 62 66Z'],l:[250,285,210],m:[750,285,210]},
+ {id:'blank',th:'กระดานเปล่า',en:'Blank board',f:[],b:[],l:[300,290,200],m:[700,290,200]}
+];
+const tplOf=x=>({'polo-custom':'polo',ls:'long',sweat:'long',bas:'tank',shorts:'shorts',refl:'shirt',pants:'pants',buck:'bucket',apron:'apron',um30:'umb',um22:'umb',blan:'blank',pillow:'pillow'})[x.p]||({polo:'polo',tee:'tee',shirt:'shirt',sport:'tee',work:'shop',jacket:'jacket',cap:'cap',gift:'bag'})[pr(x).g]||'tee';
+const tp=()=>TPL.find(t=>t.id===S.tp)||TPL[0];
+function setT(id){if(id===S.tp)return;if(S.tp)S.dz[S.tp]={sk:S.sk,lg:S.lg};const d=S.dz[id]||{sk:[],lg:[]};delete S.dz[id];S.tp=id;S.sk=d.sk;S.lg=d.lg;cur=drag=null;lsel=-1}
+// The board follows the product being filled in, until the customer picks another template
+function syncT(){const k=S.cur+':'+it().p;if(S.tpP===k&&S.tp)return;S.tpP=k;setT(tplOf(it()))}
+let more=false;
+function paintT(){
+  const has=boards().map(b=>b.t.id),l=TPL.filter((t,i)=>more||i<6||t.id===S.tp||has.includes(t.id));
+  $('tpl').innerHTML=l.map(t=>`<button type="button" data-k="${t.id}" aria-pressed="${t.id===S.tp}">${L(t.th,t.en)}${has.includes(t.id)?' ✎':''}</button>`).join('')+`<button type="button" data-k="*" aria-expanded="${more}" style="color:var(--gold)">${more?L('ย่อรายการ','Show fewer'):L('แบบอื่น ๆ +','More +')}</button>`;
+  $('sk').setAttribute('aria-label',L('กระดานวาดแบบ ','Design board: ')+L(tp().th,tp().en));
+}
+$('tpl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='*')more=!more;else{edit(false);setT(k);drawSk();tools();live()}paintT();$('tpl').querySelector(`[data-k="${k}"]`)?.focus()};
+function drawSk(){paintB(cx,tp(),S.sk,S.lg,on?lsel:-1)}
+function paintB(cx,t,sk,lg,sel){
+  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#fff';cx.fillRect(0,0,1000,600);cx.lineCap=cx.lineJoin='round';cx.setLineDash([]);
+  [t.f,t.b].forEach((q,k)=>{cx.setTransform(1.25,0,0,1.25,k*500,20);cx.strokeStyle='#9aa3c4';cx.lineWidth=2;q.forEach((d,i)=>{const h=new Path2D(d.replace('+',''));if(!i||d[0]==='+'){cx.fillStyle='#f3f5fc';cx.fill(h)}cx.stroke(h)})});
+  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#555c7d';cx.font='600 24px Anuphan,"Noto Sans Thai",sans-serif';cx.textAlign='center';
+  if(t.f.length){const c=t.c||['ด้านหน้า / Front','ด้านหลัง / Back'];cx.fillText(c[0],250,570);cx.fillText(c[1],750,570)}
+  cx.lineWidth=6;
+  if(logoImg)lg.forEach((g,i)=>{const b=box(g);cx.drawImage(logoImg,b[0],b[1],b[2],b[3]);if(i===sel){cx.setLineDash([10,7]);cx.lineWidth=3;cx.strokeStyle='#8a6200';cx.strokeRect(b[0]-6,b[1]-6,b[2]+12,b[3]+12);cx.setLineDash([]);cx.lineWidth=6}});
+  for(const s of sk){cx.strokeStyle=PEN[s.c][0];cx.beginPath();const p=s.p;cx.moveTo(p[0],p[1]);if(p.length<4)cx.lineTo(p[0]+.1,p[1]);for(let i=2;i<p.length;i+=2)cx.lineTo(p[i],p[i+1]);cx.stroke()}
 }
 const at=e=>{const b=$('sk').getBoundingClientRect();return[Math.round((e.clientX-b.left)/b.width*1000),Math.round((e.clientY-b.top)/b.height*600)]};
 // Logos on the sketch: g = centre x, centre y, longest side, in canvas units
 const box=g=>{const a=logoImg.width||300,b=logoImg.height||300,k=g.w/Math.max(a,b);return[g.x-a*k/2,g.y-b*k/2,a*k,b*k]};
 let on=false,lsel=-1,drag=null;
-function place(side){if(S.lg.length>=6)return;S.lg.push(side?{x:750,y:190,w:170}:{x:322,y:205,w:80});lsel=S.lg.length-1;edit(true)}
+function place(side){if(S.lg.length>=6)return;{const q=side?tp().m:tp().l;S.lg.push({x:q[0],y:q[1],w:q[2]})}lsel=S.lg.length-1;edit(true)}
 function edit(v){if(on===v)return;on=v;cur=drag=null;$('sk').classList.toggle('on',v);drawSk();tools()}
 function tools(){
-  $('skOn').hidden=on;$('skT').hidden=!on;$('skOn').textContent=hasSk()?L('แก้แบบต่อ','Edit design'):L('เริ่มออกแบบเลย','Start designing');
-  $('skH').textContent=S.lg.length&&logoImg?L('ลากโลโก้เพื่อย้าย แตะที่ว่างเพื่อวาด','Drag a logo to move it. Draw anywhere else.'):L('ใช้นิ้วหรือเมาส์วาดบนเสื้อ','Draw on the shirt with your finger or mouse.');
+  $('skOn').hidden=on;$('skT').hidden=!on;$('skOn').textContent=full(S)?L('แก้แบบต่อ','Edit design'):L('เริ่มออกแบบเลย','Start designing');
+  $('skH').textContent=S.lg.length&&logoImg?L('ลากโลโก้เพื่อย้าย แตะที่ว่างเพื่อวาด','Drag a logo to move it. Draw anywhere else.'):L('ใช้นิ้วหรือเมาส์วาดบนแม่แบบ','Draw on the template with your finger or mouse.');
   const B=(a,t,x='')=>`<button type="button" data-a="${a}"${x}>${t}</button>`;
-  $('lgs').innerHTML=(logoImg?B('f',L('วางโลโก้ด้านหน้า','Logo on front'))+B('b',L('วางโลโก้ด้านหลัง','Logo on back'))+B('up',L('เปลี่ยนโลโก้','Change logo')):B('up',L('ใส่โลโก้ของคุณ','Add your logo')))+(on&&logoImg&&S.lg[lsel]?B('+',L('ขยายโลโก้','Bigger logo'))+B('-',L('ย่อโลโก้','Smaller logo'))+B('x',L('ลบโลโก้นี้','Remove this logo')):'')+(on?B('ok',L('เสร็จแล้ว','Done'),' style="background:var(--gold);border-color:var(--gold);color:#0b1a3a;font-weight:600"'):'');
+  $('lgs').innerHTML=(logoImg?B('f',(tp().c?L('วางโลโก้มุมบน','Logo on top'):S.tp==='blank'?L('วางโลโก้','Place logo'):L('วางโลโก้ด้านหน้า','Logo on front')))+B('b',(tp().c?L('วางโลโก้ด้านข้าง','Logo on side'):S.tp==='blank'?L('วางโลโก้อีกจุด','Place another'):L('วางโลโก้ด้านหลัง','Logo on back')))+B('up',L('เปลี่ยนโลโก้','Change logo')):B('up',L('ใส่โลโก้ของคุณ','Add your logo')))+(on&&logoImg&&S.lg[lsel]?B('+',L('ขยายโลโก้','Bigger logo'))+B('-',L('ย่อโลโก้','Smaller logo'))+B('x',L('ลบโลโก้นี้','Remove this logo')):'')+(on?B('ok',L('เสร็จแล้ว','Done'),' style="background:var(--gold);border-color:var(--gold);color:#0b1a3a;font-weight:600"'):'');
 }
 $('skOn').onclick=()=>edit(true);
 $('lgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,g=S.lg[lsel];
   if(a==='up')return $('logo2').click();if(a==='ok')return edit(false);
   if(a==='f'||a==='b')place(a==='b'?1:0);else if(a==='x'){S.lg.splice(lsel,1);lsel=S.lg.length-1}else if(g)g.w=Math.max(30,Math.min(420,Math.round(g.w*(a==='+'?1.2:1/1.2))));
-  drawSk();live();tools();if(a==='+'||a==='-')$('lgs').querySelector(`[data-a="${a}"]`)?.focus()};
+  drawSk();live();tools();paintT();if(a==='+'||a==='-')$('lgs').querySelector(`[data-a="${a}"]`)?.focus()};
 // Drawing switches itself off once the board is scrolled away, so scrolling back never leaves a mark
 new IntersectionObserver(x=>{if(!x[0].isIntersecting)edit(false)}).observe($('skw'));
 $('sk').onpointerdown=e=>{if(!on||S.sk.length>300)return;e.preventDefault();try{$('sk').setPointerCapture(e.pointerId)}catch(_){}const a=at(e);
@@ -629,9 +668,9 @@ $('sk').onpointerdown=e=>{if(!on||S.sk.length>300)return;e.preventDefault();try{
   if(lsel>=0){lsel=-1;tools()}cur={c:pen,p:a};S.sk.push(cur);drawSk()};
 $('sk').onpointermove=e=>{if(!on)return;const a=at(e);if(drag){const g=S.lg[lsel];g.x=Math.max(0,Math.min(1000,a[0]-drag[0]));g.y=Math.max(0,Math.min(600,a[1]-drag[1]));drawSk();return}
   if(!cur)return;const n=cur.p.length;if(Math.hypot(a[0]-cur.p[n-2],a[1]-cur.p[n-1])>4){cur.p.push(...a);drawSk()}};
-$('sk').onpointerup=$('sk').onpointercancel=()=>{if(cur||drag){cur=drag=null;live()}};
+$('sk').onpointerup=$('sk').onpointercancel=()=>{if(cur||drag){cur=drag=null;live();paintT()}};
 function drawPens(){$('pens').innerHTML=PEN.map((c,i)=>`<button type="button" data-c="${i}" aria-label="${L(c[1],c[2])}" aria-pressed="${i===pen}" style="--c:${c[0]}"></button>`).join('')+`<button type="button" data-a="u" style="width:auto;border-radius:8px;padding:0 14px;background:var(--bg)">${L('ย้อนกลับ','Undo')}</button><button type="button" data-a="c" style="width:auto;border-radius:8px;padding:0 14px;background:var(--bg)">${L('ล้างภาพวาด','Clear drawing')}</button>`}
-$('pens').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c)pen=+b.dataset.c;else if(b.dataset.a==='u')S.sk.pop();else S.sk=[];drawPens();drawSk();live()};
+$('pens').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c)pen=+b.dataset.c;else if(b.dataset.a==='u')S.sk.pop();else S.sk=[];drawPens();drawSk();live();paintT()};
 // reference pictures, shrunk in the browser
 const shrink=f=>new Promise(ok=>{const u=URL.createObjectURL(f),m=new Image();m.onload=()=>{const k=Math.min(1,900/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.max(1,m.width*k);c.height=Math.max(1,m.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};m.onerror=()=>{URL.revokeObjectURL(u);ok('')};m.src=u});
 function drawRefs(){$('refs').innerHTML=refs.map((s,i)=>`<button type="button" data-i="${i}" aria-label="${L('ลบรูปที่','Remove picture')} ${i+1}"><img src="${s}" alt=""><span>×</span></button>`).join('')}
@@ -670,7 +709,7 @@ async function summary(){
   }
   if(S.kind!=='track'){
     if(S.word.trim()){rule();T('ข้อความบนสินค้า',M,W-2*M,28,1);T(S.word.trim(),M,W-2*M,28)}
-    if(hasSk()){rule();T('แบบร่างจากลูกค้า',M,W-2*M,28,1);const m=await load($('sk').toDataURL());y+=6;if(m)pic(m,M,y,W-2*M,(W-2*M)*.6);y+=(W-2*M)*.6}
+    for(const b of boards()){rule();T('แบบร่างจากลูกค้า: '+b.t.th,M,W-2*M,28,1);const q=document.createElement('canvas');q.width=1000;q.height=600;paintB(q.getContext('2d'),b.t,b.sk,b.lg,-1);y+=6;pic(q,M,y,W-2*M,(W-2*M)*.6);y+=(W-2*M)*.6}
     if(S.like.length){rule();T('ผลงานที่ลูกค้าชอบ',M,W-2*M,28,1);y+=8;const w=(W-2*M-20)/2,ht=w*.86;for(const[i,c]of S.like.entries()){const g0=GAL.find(x=>x[0]===c),m=await load(g0[1]),yy=y+Math.floor(i/2)*(ht+52),x=M+(i%2)*(w+20);if(m)pic(m,x,yy,w,ht);ops.push(()=>{g.font=`700 26px ${F}`;g.fillStyle='#11183a';g.fillText(c,x,yy+ht+30)})}y+=Math.ceil(S.like.length/2)*(ht+52)}
     const all=(logo?[logo]:[]).concat(refs);
     if(all.length){rule();T(logo?'โลโก้ / รูปอ้างอิง':'รูปอ้างอิง',M,W-2*M,28,1);y+=8;const n=all.length>1?2:1,w=(W-2*M-20*(n-1))/n,ht=n>1?360:460;for(let i=0;i<all.length;i++){const m=await load(all[i]);if(logo&&!i){const yy=y;ops.push(()=>{g.fillStyle='#ccd2e3';g.fillRect(M,yy,w,ht)})}if(m)pic(m,M+(i%n)*(w+20),y+Math.floor(i/n)*(ht+20),w,ht)}y+=Math.ceil(all.length/n)*(ht+20)-20}
@@ -746,7 +785,9 @@ const start=d=>{
   let o=d&&d.items?d:null;
   if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   S=o&&Array.isArray(o.items)&&o.items.length?{...fresh(),...o}:fresh();
-  S.items=S.items.map(clean);if(!Array.isArray(S.sk))S.sk=[];S.lg=(Array.isArray(S.lg)?S.lg:[]).filter(g=>g&&g.x>=0&&g.y>=0&&g.w>0).slice(0,6);S.like=(Array.isArray(S.like)?S.like:[]).filter(c=>GAL.some(g=>g[0]===c));if(!S.items[S.cur])S.cur=0;
+  S.items=S.items.map(clean);{const ok=d=>({sk:(Array.isArray(d?.sk)?d.sk:[]).filter(q=>q&&PEN[q.c]&&Array.isArray(q.p)),lg:(Array.isArray(d?.lg)?d.lg:[]).filter(g=>g&&g.x>=0&&g.y>=0&&g.w>0).slice(0,6)}),z=S.dz&&typeof S.dz==='object'?S.dz:{};Object.assign(S,ok(S));S.dz={};for(const t of TPL)if(z[t.id]&&t.id!==S.tp)S.dz[t.id]=ok(z[t.id]);
+  // Drawings saved before templates existed were made on the T-shirt
+  if(!TPL.some(t=>t.id===S.tp)){S.tp='';if(S.sk.length||S.lg.length){S.dz.tee={sk:S.sk,lg:S.lg};S.sk=[];S.lg=[]}}}S.like=(Array.isArray(S.like)?S.like:[]).filter(c=>GAL.some(g=>g[0]===c));if(!S.items[S.cur])S.cur=0;
   draw();
 };
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
