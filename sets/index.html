@@ -57,6 +57,7 @@ section{padding-block:24px 0}section>h2{margin-bottom:12px}
 .og{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .oc{position:relative;display:grid;grid-template-rows:auto 1fr auto;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--fill)}
 .og .im{display:block;width:100%;height:150px;object-fit:cover;background:#d5d7da}.oc label{display:block;padding:9px 12px 8px;line-height:1.4}.og small{display:block;color:var(--soft);font-size:14px}.og em{display:block;font-style:normal;font-weight:700;color:var(--gold);font-size:16px;min-height:1.5em;padding:6px 12px 10px;line-height:1.35}
+.ph{position:relative;display:block}.ph span{position:absolute;inset:auto 6px 6px auto;background:#0b1a3ae6;color:#fff;font-size:13px;line-height:1;padding:7px 9px;border-radius:7px}
 .oc.on{border-color:var(--gold);background:#1b3370}
 .qs{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:6px;padding-inline:12px}.qs button{min-height:46px;border:1.5px solid var(--gold);border-radius:8px;background:none;color:var(--gold);font-size:22px;padding:0}.qs input{min-height:46px;text-align:center;font-size:19px;font-weight:700;padding-inline:2px}
 .mt{height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.mt i{display:block;height:100%;background:var(--gold)}.mt.over i{background:var(--err)}#left{font-weight:600}#left.over{color:var(--err)}
@@ -193,7 +194,7 @@ function due(k,v){
 function card([k,v]){
   const P=PRODUCTS[k],j=at(k,v),V=P.v[v],id=`o_${k}_${v}`,m=least(k,v),c=P.q?null:calc(makeItem(k,v,Math.max(10,m),LG(k))),n=j>=0?S.items[j].q:0;
   const pr=P.q?`ขั้นต่ำ ${P.min} ${un(k)}`:`${P.full?'รวมพิมพ์ลาย':S.lg&&plain(P)?'รวมโลโก้':P.inc?'รวมปัก':'ตัวเปล่า'} ประมาณ ${B(c.total/c.n)} บาท/${un(k)}`+(P.pack?' ขายเป็นโหล':m>1?` ขั้นต่ำ ${m}`:'');
-  return`<div class="oc${n?' on':''}" data-c="${k}" data-v="${v}">${im(k,1,v)}<label for="${id}">${P.n}${P.v.length>1||P.q?`<small>${V.n}</small>`:''}<small>${pr}</small></label><div><div class="qs"><button type="button" id="${id}m" data-st="-1" aria-label="ลดจำนวน ${P.n} ${V.n}">−</button><input class="oq" id="${id}" type="number" inputmode="numeric" min="0" max="20000" placeholder="0" value="${n||''}"><button type="button" id="${id}p" data-st="1" aria-label="เพิ่มจำนวน ${P.n} ${V.n}">+</button></div><em aria-live="polite">${due(k,v)}</em></div></div>`;
+  return`<div class="oc${n?' on':''}" data-c="${k}" data-v="${v}"><a class="ph" href="${cat({p:k,v})}" aria-label="ดูแบบและสีจริงของ${P.n} ${V.n}">${im(k,1,v)}<span>ดูสีจริง ›</span></a><label for="${id}">${P.n}${P.v.length>1||P.q?`<small>${V.n}</small>`:''}<small>${pr}</small></label><div><div class="qs"><button type="button" id="${id}m" data-st="-1" aria-label="ลดจำนวน ${P.n} ${V.n}">−</button><input class="oq" id="${id}" type="number" inputmode="numeric" min="0" max="20000" placeholder="0" value="${n||''}"><button type="button" id="${id}p" data-st="1" aria-label="เพิ่มจำนวน ${P.n} ${V.n}">+</button></div><em aria-live="polite">${due(k,v)}</em></div></div>`;
 }
 function list(){
   $('items').innerHTML=S.items.map((it,i)=>{const P=PRODUCTS[it.p],v=P.v[it.v],r=calc(it);
