@@ -57,6 +57,7 @@ dialog button{min-height:46px;min-width:46px;padding:0 16px;border:1.5px solid #
 <h1 data-en="Brief us on your uniforms, any day, any time">บรีฟงานเสื้อและยูนิฟอร์ม ได้ทุกวัน ทุกเวลา</h1>
 <p data-en="Choose a product, add your logo and rough idea, and send it to us on LINE.">เลือกสินค้า ใส่โลโก้และแบบคร่าว ๆ แล้วส่งให้เราทาง LINE</p>
 <div id="hol" role="status"></div>
+<p><a class="send" href="/sets/" style="min-height:46px;white-space:normal" data-en="Not sure what to order? See uniform sets and prices (in Thai)">ยังไม่รู้จะสั่งอะไร? จัดชุดตามธุรกิจ รู้งบทันที</a></p>
 <p><a href="#work" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 18px 8px 0" data-en="See our work">ดูผลงานของเรา</a><a href="#etaBox" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 18px 8px 0" data-en="Will it be ready in time?">เช็กว่างานทันไหม</a><a href="#faq" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 0" data-en="Questions and answers">ถาม-ตอบทุกสินค้า</a></p>
 <svg id="shirt" viewBox="0 0 400 410" role="img" aria-label="ภาพตัวอย่างเสื้อ"></svg>
 <button class="ph" id="ph" type="button" hidden><img id="phi" alt=""></button>
@@ -781,10 +782,36 @@ function search(){
 $('fq').oninput=search;
 $('fp').onchange=e=>{fpid=e.target.value;faq()};
 $('fuse').onclick=()=>{if(S.kind==='track'||S.kind==='help')S.kind='new';swap(fpid);draw();$('itemsBox').scrollIntoView()};
+// มาจากหน้าจัดชุดตามธุรกิจ (/sets/): เติมสินค้า จำนวน และข้อมูลติดต่อให้
+const SET={tee:['cc','cp'],over:'over',baby:'baby',kid:'kid',long:'ls',sweat:'sweat',polo:'polo-tk',cot:['cot100','cotsp'],ps013:'ps013',ps003:'ps003',ps019:'ps019',pg007:'pg007',cpoly:'polo-custom',subt:'sub',subp:'sub',apron:'apron',shirt:'oxford',mech:'shop',refl:'refl',work:['wtk','wtk','wib','wib'],jack:'jk',cap:['cap7','cap7',0,'hip','buck',0,'kcap'],tote:'bagc',bjute:'bagj',umb:['um22','um22','um30','um30']};
+function fromSets(){
+  if(new URLSearchParams(location.search).get('from')!=='sets')return;
+  let h;try{h=JSON.parse(localStorage.getItem('pkcs-set-handoff'));localStorage.removeItem('pkcs-set-handoff')}catch(e){}
+  history.replaceState(null,'',location.pathname);
+  if(!h||!Array.isArray(h.items)||!h.items.length||!(Date.now()-h.t<36e5))return;
+  const items=[],rest=[],f=fresh();
+  for(const i of h.items){
+    const m=SET[i.p],id=Array.isArray(m)?m[i.v]:m;
+    if(!id||!PM[id]||items.length>=6){rest.push(`${i.n} ${i.q} ชิ้น`);continue}
+    const x=mkItem(id),p=PM[id],g=p.sz&&p.sz.length===1?p.sz[0].s:[],l=i.l||[],front=l.some(k=>['e1','d1','u1'].includes(k)),back=l.some(k=>['e2','e3','d3','d4','s2'].includes(k));
+    x.approx=String(i.q);
+    if(i.sz){const e=Object.entries(i.sz).filter(a=>a[1]>0).map(([z,n])=>[g.find(s=>s===z||s.replace('XXL','2XL')===z||s.startsWith(z+'(')),n]);if(e.length&&e.every(a=>a[0]))x.sizes=Object.fromEntries(e.map(a=>[a[0],String(a[1])]))}
+    if(x.tech!=='sub')x.tech=!l.length?'any':{e:'emb',d:'dft',s:'silk'}[l[0][0]]||'any';
+    x.pos=front&&back?'both':back?'back':'left';
+    if(id==='polo-custom'){const j=p.opt[0].v.findIndex(v=>i.n.includes('ผ้า '+v[0]));if(j>0)x.opt[0]=j}
+    items.push(x);
+  }
+  Object.assign(S,{kind:'new',cur:0,items:items.length?items:[item()],id:f.id,key:f.key});
+  for(const k of['name','org','phone','date'])if(h[k])S[k]=String(h[k]);
+  if(h.doc)S.doc=h.doc;
+  S.note=[h.note,h.head,rest.length?'เพิ่ม: '+rest.join(', '):''].filter(Boolean).join('\n').slice(0,400);
+  if(!items.length){S.kind='help';S.want=rest.join(', ').slice(0,500);S.people=String(h.items[0].q)}
+}
 const start=d=>{
   let o=d&&d.items?d:null;
   if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   S=o&&Array.isArray(o.items)&&o.items.length?{...fresh(),...o}:fresh();
+  fromSets();
   S.items=S.items.map(clean);{const ok=d=>({sk:(Array.isArray(d?.sk)?d.sk:[]).filter(q=>q&&PEN[q.c]&&Array.isArray(q.p)),lg:(Array.isArray(d?.lg)?d.lg:[]).filter(g=>g&&g.x>=0&&g.y>=0&&g.w>0).slice(0,6)}),z=S.dz&&typeof S.dz==='object'?S.dz:{};Object.assign(S,ok(S));S.dz={};for(const t of TPL)if(z[t.id]&&t.id!==S.tp)S.dz[t.id]=ok(z[t.id]);
   // Drawings saved before templates existed were made on the T-shirt
   if(!TPL.some(t=>t.id===S.tp)){S.tp='';if(S.sk.length||S.lg.length){S.dz.tee={sk:S.sk,lg:S.lg};S.sk=[];S.lg=[]}}}S.like=(Array.isArray(S.like)?S.like:[]).filter(c=>GAL.some(g=>g[0]===c));if(!S.items[S.cur])S.cur=0;
