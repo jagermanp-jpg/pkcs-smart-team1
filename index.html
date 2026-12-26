@@ -288,7 +288,9 @@ function shop(){
 }
 const KIND=[['new','ลูกค้าใหม่ ขอใบเสนอราคา','New customer, request a quote'],['again','ลูกค้าเดิม สั่งเพิ่ม','Existing customer, reorder'],['help','ยังไม่แน่ใจ ให้ร้านช่วยแนะนำ','Not sure yet, help me choose'],['track','ติดตามออเดอร์ที่สั่งแล้ว','Follow up an existing order']];
 const POS=[['left','อกซ้าย','Left chest'],['mid','กลางอก','Centre chest'],['back','ด้านหลัง','Back'],['both','อกซ้ายและหลัง','Left chest and back'],['none','ไม่มีโลโก้','No logo']];
-const TECH=[['any','ให้ร้านแนะนำ','Recommend for me'],['silk','ซิลค์สกรีน','Silk screen'],['dft','สกรีน DFT','DFT print'],['emb','งานปัก','Embroidery'],['sub','พิมพ์ลายทั้งตัว','Full print']];
+const TECH=[['any','ให้ร้านแนะนำ','Recommend for me'],['silk','ซิลค์สกรีน','Silk screen'],['dft','สกรีน DFT','DFT print'],['emb','งานปัก','Embroidery'],['sub','พิมพ์ลายทั้งตัว','Full print'],['none','ไม่ใส่โลโก้','No logo']];
+// Garments say "no logo" in the position list, everything else in the method list
+const bare=x=>wear(x)?x.pos==='none':x.tech==='none';
 const UNIT=[['ตัว','pcs'],['ใบ','pcs'],['ผืน','pcs'],['คัน','pcs'],['ชุด','sets']];
 const PM=Object.fromEntries(P.map(p=>[p.id,p]));
 const mkItem=id=>({p:id,color:0,trim:-1,txt:'',opt:{},tech:['sub','bas','blan','shorts','pillow'].includes(id)?'sub':'any',pos:'left',sizes:{},approx:'',budget:''});
@@ -350,7 +352,7 @@ function product(){
   if(p.trim)sel('trim',[[-1,L('สีเดียวกับตัวเสื้อ','Same as the body')],...p.col.map((c,i)=>[i,L('เบอร์ ','No. ')+c[0]])],x.trim);
   $('txtBox').hidden=!p.txt;if(p.txt)$('txtL').textContent=L(...p.txt);
   $('optBox').innerHTML=(p.opt||[]).map((o,i)=>`<div><span class="lb">${L(o.th,o.en)}</span><div class="opts">${o.v.map((v,j)=>`<button type="button" data-o="${i}" data-v="${j}" aria-pressed="${j===(x.opt[i]||0)}">${L(v[0],v[1])}</button>`).join('')}</div></div>`).join('');
-  sel('tech',TECH.map(t=>[t[0],L(t[1],t[2])]),x.tech);
+  sel('tech',TECH.filter(t=>t[0]!=='none'||!wear(x)).map(t=>[t[0],L(t[1],t[2])]),x.tech);
   $('posBox').hidden=!wear(x);sel('pos',POS.map(t=>[t[0],L(t[1],t[2])]),x.pos);
   $('logoBox').hidden=false;
   $('szBox').innerHTML=(p.sz||[]).map((g,i)=>`<div style="margin-bottom:14px"><span class="lb">${L('จำนวนแต่ละไซส์','Quantity by size')} · ${L(g.th,g.en)}</span><div class="sizes">${g.s.map((z,j)=>`<div><label for="z${i}_${j}">${z}${g.c?`<small>${p.waist?L('เอว','waist'):L('อก','chest')} ${g.c[j]}</small>`:''}${g.l?`<small>${L('ยาว','length')} ${g.l[j]}</small>`:''}</label><input id="z${i}_${j}" data-z="${key(p,i,z)}" inputmode="numeric" maxlength="5"></div>`).join('')}</div></div>`).join('')+(p.sz?`<p class="hint">${L('หน่วยเป็นนิ้ว ขนาดจริงอาจต่างได้ประมาณ 1 นิ้ว','In inches. Actual size may vary by about 1 inch.')}</p>`:'');
@@ -440,7 +442,7 @@ function lines(x){
   if(p.col)a.push('สี '+cname(x,1)+(p.trim?' / ปก-แขน '+(x.trim<0?'สีเดียวกัน':'เบอร์ '+p.col[x.trim][0]):''));
   if(p.txt&&x.txt.trim())a.push(p.txt[0].split(' เช่น')[0]+': '+x.txt.trim());
   (p.opt||[]).forEach((q,j)=>a.push(q.th+': '+q.v[x.opt[j]||0][0]));
-  a.push('โลโก้: '+(wear(x)&&x.pos==='none'?'ไม่มี':nm(TECH,x.tech,1)+(wear(x)?' '+nm(POS,x.pos,1):'')));
+  a.push('โลโก้: '+(bare(x)?'ไม่มี':nm(TECH,x.tech,1)+(wear(x)?' '+nm(POS,x.pos,1):'')));
   const z=Object.entries(x.sizes).filter(e=>num(e[1])).map(e=>`${e[0]}=${num(e[1])}`);
   if(z.length)a.push('ไซส์ '+z.join(', '));
   if(num(x.budget))a.push(`งบต่อชิ้น ${num(x.budget)} บาท`);
@@ -461,7 +463,7 @@ function missing(th){
   const t=tax();
   if(!t)m.push(T('เงินสด / ใบกำกับภาษี','cash or tax invoice'));
   else if(t.type==='tax'){if(!t.name)m.push(T('ชื่อบริษัทออกใบกำกับ','company name for the invoice'));if(!tidOk(t.id))m.push(T('เลขผู้เสียภาษี','tax ID'));if(!t.branch)m.push(T('เลขที่สาขา','branch number'));if(!t.address)m.push(T('ที่อยู่ออกใบกำกับ','billing address'))}
-  if(!logo&&!(S.kind!=='help'&&S.items.every(x=>wear(x)&&x.pos==='none')))m.push(T('ไฟล์โลโก้','logo file'));
+  if(!logo&&!(S.kind!=='help'&&S.items.every(bare)))m.push(T('ไฟล์โลโก้','logo file'));
   return m;
 }
 const helpLines=()=>['ใช้กับงาน: '+USE[S.use][1],'ต้องการ: '+(S.want.trim()||'-'),'จำนวน: '+(num(S.people)?num(S.people).toLocaleString():'ยังไม่ระบุ')].concat(num(S.cash)?['งบรวม: '+num(S.cash).toLocaleString()+' บาท']:[]);
@@ -790,9 +792,9 @@ $('fp').onchange=e=>{fpid=e.target.value;faq()};
 $('fuse').onclick=()=>{if(S.kind==='track'||S.kind==='help')S.kind='new';swap(fpid);draw();$('itemsBox').scrollIntoView()};
 // มาจากหน้าจัดชุดตามธุรกิจ (/sets/): เติมสินค้า จำนวน และข้อมูลติดต่อให้
 // SET: สินค้าหน้าจัดชุด -> สินค้าหน้าบรีฟ (เป็นรายการแยกตามแบบ หรือค่าเดียว), SOPT: แบบ -> ตัวเลือกของหน้าบรีฟ
-const SET={tee:['cc','cp'],over:'over',baby:'baby',crop:'crop',kid:'kid',long:'ls',sweat:'sweat',polo:'polo-tk',cot:['cot100','cotsp'],ps013:'ps013',ps003:'ps003',ps019:'ps019',ps023:'ps023',pg007:'pg007',cpoly:'polo-custom',subt:'sub',subp:'sub',apron:'apron',apronx:'apronx',chef:'chef',scrub:'scrub',shirt:'oxford',mech:'shop',refl:'refl',work:['wtk','wtk','wib','wib'],jack:'jk',cap:['cap7','cap7',0,'hip','buck',0,'kcap'],tote:'bagc',bjute:'bagj',umb:['um22','um22','um30','um30']};
+const SET={tee:['cc','cp'],over:'over',baby:'baby',crop:'crop',kid:'kid',long:'ls',sweat:'sweat',polo:'polo-tk',cot:['cot100','cotsp'],ps013:'ps013',ps003:'ps003',ps019:'ps019',ps023:'ps023',pg007:'pg007',cpoly:'polo-custom',subt:'sub',subp:'sub',apron:'apron',apronx:'apronx',chef:'chef',scrub:'scrub',shirt:'oxford',mech:'shop',refl:'refl',work:['wtk','wtk','wib','wib'],jack:'jk',cap:['cap7','cap7','foam','hip','buck','hike','kcap'],tote:'tote',bjute:'bagj',umb:['um22','um22','um30','um30']};
 for(const k of['bcanvas','bshop','bpvc','bsport','bdraw','bcool','bbread','btowel','bkid'])SET[k]=k;
-const SOPT={shirt:v=>({0:v>>1,1:v&1}),subt:v=>({0:v<2?v:undefined}),subp:()=>({0:2}),apron:v=>({0:v}),apronx:v=>({0:v}),chef:v=>({0:v}),scrub:v=>({0:v}),work:v=>v<2?{1:v}:{0:v-2},umb:v=>v<2?{0:1-v}:{},tote:()=>({0:2}),bjute:v=>({0:[4,2,3,5][v]}),cpoly:v=>({0:[2,1,4,5,6][v]})};
+const SOPT={shirt:v=>({0:v>>1,1:v&1}),subt:v=>({0:v<2?v:undefined}),subp:()=>({0:2}),apron:v=>({0:v}),apronx:v=>({0:v}),chef:v=>({0:v}),scrub:v=>({0:v}),work:v=>v<2?{1:v}:{0:v-2},umb:v=>v<2?{0:1-v}:{},bjute:v=>({0:[4,2,3,5][v]}),cpoly:v=>({0:[2,1,4,5,6][v]})};
 const optsOf=(k,v)=>SOPT[k]?SOPT[k](v):SET[k]===k&&PM[k].pick?{0:v}:{};
 const idOf=(k,v)=>Object.hasOwn(SET,k)?(Array.isArray(SET[k])?SET[k][v]:SET[k])||'':'';
 // สินค้าและแบบที่เลือกอยู่ -> [สินค้า, แบบ] ของหน้าจัดชุด
@@ -819,9 +821,9 @@ function fromSets(){
     x.approx=String(i.q);
     if(i.sz){const e=Object.entries(i.sz).filter(a=>a[1]>0).map(([z,n])=>[g.find(s=>s===z||s.replace('XXL','2XL')===z||s.startsWith(z+'(')),n]);if(e.length&&e.every(a=>a[0]))x.sizes=Object.fromEntries(e.map(a=>[key(p,gi,a[0]),String(a[1])]));else spec.push(i.n+' ไซส์ '+Object.entries(i.sz).filter(a=>a[1]>0).map(a=>a.join('=')).join(', '))}else if(mw)spec.push(i.n);
     if(x.tech!=='sub')x.tech=!l.length?'any':{e:'emb',d:'dft',s:'silk'}[l[0][0]]||'any';
-    x.pos=front&&back?'both':back?'back':'left';
+    x.pos=front&&back?'both':back?'back':'left';if(!l.length&&!p.ask&&!['cpoly','subt','subp'].includes(i.p)){if(wear(x))x.pos='none';else x.tech='none'}
     Object.assign(x.opt,optsOf(i.p,i.v));if(id==='sub'&&i.x)x.opt[1]=1;
-    if(i.p==='tote'||i.p==='mech')x.txt=i.n.replace(/^\S+\s/,'');
+    if(i.p==='mech')x.txt=i.n.replace(/^\S+\s/,'');
     if((i.p==='apron'&&i.v)||(i.p==='umb'&&i.v>1)||(i.p==='cap'&&i.v===1)||(i.p==='cpoly'&&i.x))spec.push(i.n);
     items.push(x);
   }

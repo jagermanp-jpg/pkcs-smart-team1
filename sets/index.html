@@ -66,6 +66,7 @@ section{padding-block:24px 0}section>h2{margin-bottom:12px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:24px;align-items:start;padding-bottom:48px}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr);padding-bottom:110px}}
 .it{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding-block:16px;border-top:1.5px solid var(--line)}
+.cal{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--fill)}.cal b{text-align:end}
 .it .im{width:104px;height:104px;border-radius:8px;object-fit:cover;background:#d5d7da;display:block}
 .it .hd{display:flex;gap:10px;justify-content:space-between;align-items:start}.it h3{color:var(--ink);font-size:18px}.hd b{white-space:nowrap;font-size:18px}
 .rw{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:end}.rw select{flex:1 1 170px;width:auto}.rw .q{width:96px;flex:none}
@@ -136,7 +137,7 @@ const biz=()=>BUSINESSES.find(x=>x.id==S.b);
 const full=it=>{const P=PRODUCTS[it.p];return P.n+(P.v.length>1||P.q?' '+P.v[it.v].n:'')+(it.x?' '+P.extra.n.split(' ')[0]:'')};
 const sizes=it=>ORDER.filter(z=>it.sz&&it.sz[z]).map(z=>z+' '+it.sz[z]).join(', ');
 function missing(c){const m=[];if(S.items.some((it,i)=>it.sz&&!it.own&&c.r[i].n))m.push('จำนวนแยกไซส์');if(!S.date)m.push('วันที่ต้องการรับ');if(!S.phone.trim())m.push('เบอร์โทร');if(!S.doc)m.push('เงินสด / ใบกำกับภาษี');if(S.doc==='tax')m.push('ข้อมูลออกใบกำกับ');if(!logo)m.push('ไฟล์โลโก้');return m}
-const itemLines=c=>S.items.map((it,i)=>{const r=c.r[i];return r.n?{it,r,head:`${full(it)} ${r.n.toLocaleString('en')} ชิ้น${r.wait?' (ขอราคา)':' = '+B(r.total)+' บาท'}`,sub:[it.sz&&sizes(it)?'ไซส์ '+sizes(it)+(it.own?'':' (ยังไม่ยืนยันไซส์)'):'',r.lines.join(' + ')].filter(Boolean)}:null}).filter(Boolean);
+const itemLines=c=>S.items.map((it,i)=>{const r=c.r[i];return r.n?{it,r,head:`${full(it)} ${r.n.toLocaleString('en')} ชิ้น${r.wait?' (ขอราคา)':' = '+B(r.total)+' บาท'}`,sub:[it.sz&&sizes(it)?'ไซส์ '+sizes(it)+(it.own?'':' (ยังไม่ยืนยันไซส์)'):'',plain(PRODUCTS[it.p])?`สินค้าเปล่า ${r.wait?'รอราคา':B(r.goods)+' บาท'} + งานโลโก้ ${r.lines.length?B(r.logo)+' บาท ('+r.lines.join(' + ')+')':'ไม่มี'}`:r.lines.join(' + ')].filter(Boolean)}:null}).filter(Boolean);
 const totals=c=>['รวมก่อน VAT ประมาณ '+B(c.total)+' บาท','รวม VAT 7% ประมาณ '+B(c.total+Math.round(c.total*VAT))+' บาท'+(c.wait?' (ยังไม่รวมสินค้าที่ขอราคา)':'')];
 function text(c){
   const o=[(rush(c)?'🔴 งานด่วน':'🟢 ลูกค้าใหม่')+' · ขอใบเสนอราคา','PKCS EXPRESS BRIEF #'+(code?code+'-':'')+S.ref,'จัดชุดตามธุรกิจ: '+biz().n+' '+S.n+' '+unit(),'','ชื่อ: '+(S.name.trim()||'-')];
@@ -153,37 +154,41 @@ function sum(){
   $('st').textContent=b.n+' '+S.n+' '+unit();$('tot').textContent=$('bt').textContent=B(c.total)+' บาท';
   $('avg').textContent=$('ba').textContent='ก่อน VAT เฉลี่ย '+B(c.total/S.n)+' บาทต่อ'+unit()+(c.wait?' ยังไม่รวมสินค้าที่รอแจ้งราคา':'');
   $('ls').innerHTML=S.items.map((it,i)=>c.r[i].n?`<li><span>${PRODUCTS[it.p].n} ${c.r[i].n} ชิ้น</span><b>${c.r[i].wait?'รอราคา':B(c.r[i].total)}</b></li>`:'').join('')||'<li>ยังไม่มีสินค้า</li>';
+  if(c.logo)$('ls').innerHTML+=`<li class="vt"><span>ค่าสินค้า</span><b>${B(c.total-c.logo)}</b></li><li><span>ค่างานปักและสกรีน</span><b>${B(c.logo)}</b></li>`;
   if(c.pcs)$('ls').innerHTML+=`<li class="vt"><span>VAT 7%</span><b>${B(c.total*VAT)}</b></li><li><b>รวม VAT</b><b>${B(c.total+Math.round(c.total*VAT))}</b></li>`;
   $('lead').textContent=leadText(c);$('lead').hidden=!c.pcs;
   const ok=c.pcs>0;for(const k of['send','more','copy']){$(k).disabled=!ok;$(k).style.opacity=ok?1:.4}return c;
 }
 // ลิงก์ไปสินค้าเดียวกันในหน้าบรีฟ (หน้าบรีฟจับคู่รหัสให้ใน SET)
 const cat=it=>`/?item=${it.p}&v=${it.v}`;
-function addP(k,v){const P=PRODUCTS[k];S.items.push(makeItem(k,v,P.q?P.min:S.n,P.full||P.min||P.v[0].p===null?[]:[P.one&&P.lead?'d1':'e1'],P.q?0:1));S.t=null}
+function addP(k,v){const P=PRODUCTS[k];S.items.push(makeItem(k,v,P.q?P.min:S.n,[],P.q?0:1));S.t=null}
+// สินค้าเปล่าที่คิดค่าโลโก้แยก (ไม่รวมงานพิมพ์ทั้งตัว งานที่รวมปักแล้ว และงานขอราคา)
+const plain=P=>!P.q&&!P.full&&!P.inc,demo=it=>{const P=PRODUCTS[it.p];return P.demo&&!P.v[it.v].im};
 function draw(){
   const f=document.activeElement&&document.activeElement.id;
   document.querySelectorAll('#biz button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b==S.b));
   $('nl').textContent=S.b=='brand'?'จำนวนชุดที่ผลิต':'จำนวนคน';$('n').value=S.n;
   for(const k of F)if($(k).value!==S[k])$(k).value=S[k];
   $('sets').innerHTML=TIERS.map((t,i)=>{const its=makeSet(S.b,i,S.n),c=calcAll(its);
-    return`<button type="button" data-t="${i}" id="set${i}" aria-pressed="${S.t===i}"><div class="pics">${its.map(x=>im(x.p,its.length<2,x.v)).join('')}</div><div class="bd"><b>${t}</b><strong>${B(c.total/S.n)} บาท</strong><small>ต่อ${unit()} รวม ${B(c.total)} บาท</small><span>${its.map((x,j)=>PRODUCTS[x.p].n+' '+c.r[j].n+' ชิ้น').join(', ')}</span>${c.r.flatMap(r=>r.notes).map(n=>`<small>${n}</small>`).join('')}</div></button>`}).join('');
-  $('bags').innerHTML=BUSINESSES.find(x=>x.id==S.b).bags.map(([p,v])=>{const P=PRODUCTS[p];return`<button type="button" data-bag="${p}" data-v="${v}">${im(p,1,v)}<span>${P.n}<small>${P.v[v].n}</small><b>${P.q?'ขอราคา ขั้นต่ำ '+P.min+' ชิ้น':P.v[v].p+' บาท ไม่รวมโลโก้'}</b></span></button>`}).join('');
+    return`<button type="button" data-t="${i}" id="set${i}" aria-pressed="${S.t===i}"><div class="pics">${its.map(x=>im(x.p,its.length<2,x.v)).join('')}</div><div class="bd"><b>${t}</b><strong>${B(c.total/S.n)} บาท</strong><small>ต่อ${unit()} รวม ${B(c.total)} บาท</small>${c.logo?`<small>${its.every(x=>plain(PRODUCTS[x.p]))?'สินค้าเปล่า':'ค่าสินค้า'} ${B(c.total-c.logo)} + งานโลโก้ ${B(c.logo)} บาท</small>`:''}<span>${its.map((x,j)=>PRODUCTS[x.p].n+' '+c.r[j].n+' ชิ้น').join(', ')}</span>${c.r.flatMap(r=>r.notes).map(n=>`<small>${n}</small>`).join('')}</div></button>`}).join('');
+  $('bags').innerHTML=BUSINESSES.find(x=>x.id==S.b).bags.map(([p,v])=>{const P=PRODUCTS[p];return`<button type="button" data-bag="${p}" data-v="${v}">${im(p,1,v)}<span>${P.n}<small>${P.v[v].n}</small><b>${P.q?'ขอราคาพิเศษ ขั้นต่ำ '+P.min+' ชิ้น':P.v[v].p+' บาท/ใบ ยังไม่รวมงานสกรีน'}</b></span></button>`}).join('');
   $('items').innerHTML=S.items.map((it,i)=>{const P=PRODUCTS[it.p],v=P.v[it.v],r=calc(it);
     return`<article class="it"><a href="${cat(it)}" target="_blank" rel="noopener" aria-label="ดู${P.n}ในแคตตาล็อก">${im(it.p,0,it.v)}</a><div class="ct"><div class="hd"><h3>${P.n}</h3><b>${r.wait?'รอราคา':B(r.total)+' บาท'}</b></div>
     <div class="rw"><select id="v${i}" data-i="${i}" data-k="v" aria-label="แบบของ${P.n}">${P.v.map((x,j)=>`<option value="${j}"${j==it.v?' selected':''}>${x.n}${x.p?' '+x.p+' บาท'+(P.pack?'/โหล':''):''}</option>`).join('')}</select><input class="q" id="q${i}" data-i="${i}" data-k="q" type="number" inputmode="numeric" min="0" max="20000" value="${it.q}" aria-label="จำนวน${P.n}"></div>
     ${it.sz?`<div class="sz">${ORDER.filter(z=>z in v.s).map(z=>`<label for="z${i}${z}">${z} <small>${v.s[z]?v.s[z]+'.-':'สอบถาม'}</small><input id="z${i}${z}" data-i="${i}" data-k="z" data-z="${z}" type="number" inputmode="numeric" min="0" max="20000" value="${it.sz[z]|0}"></label>`).join('')}</div>${it.own?'':'<p class="soft">แบ่งไซส์ให้ก่อน แก้เป็นของทีมคุณได้</p>'}`:''}
     ${P.d||P.inc?`<p class="soft">${P.d||P.inc}</p>`:''}
     ${P.extra?`<label class="ck"><input type="checkbox" id="x${i}" data-i="${i}" data-k="x"${it.x?' checked':''}>${P.extra.n}</label>`:''}
-    ${P.q?'<p class="soft">ร้านเสนอราคาพร้อมงานพิมพ์และเวลาผลิต</p>':P.full?'<p class="soft">ราคารวมพิมพ์ลายทั้งตัว</p>':it.l.map((l,j)=>`<div class="rw"><select id="l${i}_${j}" data-i="${i}" data-j="${j}" data-k="l" aria-label="งานโลโก้">${logoOpts(P,l.k)}</select>${LOGOS[l.k].col?`<select class="c" id="c${i}_${j}" data-i="${i}" data-j="${j}" data-k="c" aria-label="จำนวนสี">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n==l.c?' selected':''}>${n} สี</option>`).join('')}</select>`:''}<button type="button" class="line" data-a="dl" data-i="${i}" data-j="${j}" aria-label="ลบงานโลโก้">ลบ</button></div>`).join('')}
+    ${P.q?`<p class="soft">ขั้นต่ำ ${P.min} ชิ้น เพื่อขอราคาพิเศษ ร้านเสนอราคาพร้อมงานพิมพ์และเวลาผลิต</p>`:P.full?'<p class="soft">ราคารวมพิมพ์ลายทั้งตัว</p>':it.l.map((l,j)=>`<div class="rw"><select id="l${i}_${j}" data-i="${i}" data-j="${j}" data-k="l" aria-label="งานโลโก้">${logoOpts(P,l.k)}</select>${LOGOS[l.k].col?`<select class="c" id="c${i}_${j}" data-i="${i}" data-j="${j}" data-k="c" aria-label="จำนวนสี">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n==l.c?' selected':''}>${n} สี</option>`).join('')}</select>`:''}<button type="button" class="line" data-a="dl" data-i="${i}" data-j="${j}" aria-label="ลบงานโลโก้">ลบ</button></div>`).join('')}
+    ${plain(P)&&r.n?`<p class="cal"><span>สินค้าเปล่า ${r.n.toLocaleString('en')} ชิ้น</span><b>${r.wait?'รอราคา':B(r.goods)}</b><span>${it.l.length?'งานโลโก้':'ยังไม่ใส่โลโก้'}</span><b>${B(r.logo)}</b></p>`:''}${demo(it)?'<p class="soft">รูปเป็นตัวอย่างงานที่ใส่โลโก้แล้ว</p>':''}
     ${r.notes.map(n=>`<p class="nt">${n}</p>`).join('')}
-    <div class="rw" style="gap:20px">${P.full||P.q?'':`<button type="button" class="link" data-a="al" data-i="${i}">+ เพิ่มโลโก้</button>`}<a class="link" style="display:inline-flex;align-items:center" href="${cat(it)}" target="_blank" rel="noopener">ดูในแคตตาล็อก</a><button type="button" class="link" data-a="di" data-i="${i}">ลบสินค้านี้</button></div></div></article>`}).join('')||'<p class="soft">ยังไม่มีสินค้า เลือกชุดด้านบนหรือกดเพิ่มสินค้า</p>';
+    <div class="rw" style="gap:20px">${P.full||P.q?'':`<button type="button" class="link" data-a="al" data-i="${i}">+ เพิ่มงานปักหรือสกรีน</button>`}<a class="link" style="display:inline-flex;align-items:center" href="${cat(it)}" target="_blank" rel="noopener">ดูในแคตตาล็อก</a><button type="button" class="link" data-a="di" data-i="${i}">ลบสินค้านี้</button></div></div></article>`}).join('')||'<p class="soft">ยังไม่มีสินค้า เลือกชุดด้านบนหรือกดเพิ่มสินค้า</p>';
   sum();save();if(f&&$(f)&&document.activeElement.id!=f)$(f).focus({preventScroll:true});
 }
 function save(){try{localStorage.setItem('pkcs-set-1',JSON.stringify({...S,name:'',org:'',phone:'',note:''}))}catch(e){}}
 const cl=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(+v)||0));
 function setN(n){S.n=cl(n,1,5000);if(S.t!==null)S.items=makeSet(S.b,S.t,S.n);else S.items.forEach(it=>{if(it.m&&!it.own){it.q=Math.max(1,Math.ceil(+(S.n*it.m).toFixed(4)));if(it.sz)it.sz=splitSizes(PRODUCTS[it.p].v[it.v],it.q)}});draw()}
 $('biz').innerHTML=BUSINESSES.map(b=>`<button type="button" data-b="${b.id}"><img src="img/b_${b.id}.jpg" alt=""><span>${b.n}</span></button>`).join('');
-{let g='';$('pl').innerHTML=Object.entries(PRODUCTS).map(([k,P])=>(P.g!=g?`<h3>${g=P.g}</h3>`:'')+`<button type="button" data-p="${k}">${im(k,1)}<span>${P.n}<small>${P.q?'ขอราคา ขั้นต่ำ '+P.min:from(P)}</small></span></button>`).join('')}
+{let g='';$('pl').innerHTML=Object.entries(PRODUCTS).map(([k,P])=>(P.g!=g?`<h3>${g=P.g}</h3>`:'')+`<button type="button" data-p="${k}">${im(k,1)}<span>${P.n}<small>${P.q?'ขอราคาพิเศษ':from(P)+(plain(P)?'<br>สินค้าเปล่า'+(P.demo?' (รูปตัวอย่างใส่โลโก้)':''):'')}</small></span></button>`).join('')}
 document.addEventListener('click',e=>{
   const x=e.target.closest('button');if(!x)return;const d=x.dataset,i=+d.i;
   if(d.b){S.b=d.b;S.t=1;S.items=makeSet(S.b,1,S.n);draw()}
