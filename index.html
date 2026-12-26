@@ -114,7 +114,7 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 <h2 data-en="Choose your products">เลือกสินค้าที่ต้องการ</h2>
 <div class="opts" id="tabs"></div>
 <div><span class="lb" data-en="Category">หมวดสินค้า</span><div class="opts" id="group"></div></div>
-<div><span class="lb" data-en="Model">รุ่น / แบบ</span><div class="opts" id="prod"></div><p class="hint" id="pn" style="margin-top:8px"></p></div>
+<div><span class="lb" data-en="Model">รุ่น / แบบ</span><div class="opts" id="prod"></div><p class="hint" id="pn" style="margin-top:8px"></p><p id="toSet" style="margin-top:8px"><a style="color:var(--hot)"></a></p></div>
 <div id="colBox"><span class="lb"><span data-en="Colour">สี</span>: <span id="colN" style="font-weight:400"></span></span><div class="sw" id="color"></div>
 <p class="hint" style="margin-top:6px" data-en="Screen colours are a guide. We confirm the real shade and stock before production.">สีบนจอเป็นแนวทาง ร้านจะยืนยันสีจริงและสต็อกก่อนผลิต</p></div>
 <div id="trimBox"><label for="trim" data-en="Collar and sleeve trim colour">สีปก / ปลายแขน</label><select id="trim"></select></div>
@@ -289,7 +289,7 @@ function shop(){
 const KIND=[['new','ลูกค้าใหม่ ขอใบเสนอราคา','New customer, request a quote'],['again','ลูกค้าเดิม สั่งเพิ่ม','Existing customer, reorder'],['help','ยังไม่แน่ใจ ให้ร้านช่วยแนะนำ','Not sure yet, help me choose'],['track','ติดตามออเดอร์ที่สั่งแล้ว','Follow up an existing order']];
 const POS=[['left','อกซ้าย','Left chest'],['mid','กลางอก','Centre chest'],['back','ด้านหลัง','Back'],['both','อกซ้ายและหลัง','Left chest and back'],['none','ไม่มีโลโก้','No logo']];
 const TECH=[['any','ให้ร้านแนะนำ','Recommend for me'],['silk','ซิลค์สกรีน','Silk screen'],['dft','สกรีน DFT','DFT print'],['emb','งานปัก','Embroidery'],['sub','พิมพ์ลายทั้งตัว','Full print']];
-const UNIT=[['ตัว','pcs'],['ใบ','pcs'],['ผืน','pcs'],['คัน','pcs']];
+const UNIT=[['ตัว','pcs'],['ใบ','pcs'],['ผืน','pcs'],['คัน','pcs'],['ชุด','sets']];
 const PM=Object.fromEntries(P.map(p=>[p.id,p]));
 const mkItem=id=>({p:id,color:0,trim:-1,txt:'',opt:{},tech:['sub','bas','blan','shorts','pillow'].includes(id)?'sub':'any',pos:'left',sizes:{},approx:'',budget:''});
 const item=()=>({...mkItem('polo-tk'),color:6});
@@ -305,7 +305,9 @@ const qty=x=>Object.values(x.sizes).reduce((n,z)=>n+num(z),0)||num(x.approx);
 const pr=x=>PM[x.p];
 const un=x=>UNIT[pr(x).unit||0][S.lang==='en'?1:0];
 const clean=o=>{const d=PM[o&&o.p]?o:item(),x={...mkItem(d.p),...d};x.opt={...x.opt};x.sizes={...x.sizes};const c=pr(x).col;if(!c||!c[x.color])x.color=0;return x};
-const wear=x=>!['cap','gift'].includes(pr(x).g);
+const wear=x=>!['cap','gift','bag'].includes(pr(x).g);
+// pick: each picture belongs to one style, so choosing the style shows its picture
+const shotOf=x=>pr(x).pick?Math.min(x.opt[0]||0,pr(x).img.length-1):0;
 const moq=x=>{const p=pr(x);for(const[i,o]of(p.opt||[]).entries())if(o.moq&&o.moq[o.v[x.opt[i]||0][0]])return o.moq[o.v[x.opt[i]||0][0]];return p.moq||0};
 document.querySelectorAll('[data-en]').forEach(e=>e.dataset.th=e.textContent);
 
@@ -341,6 +343,7 @@ function product(){
   const x=it(),p=pr(x);
   $('prod').innerHTML=P.filter(q=>q.g===p.g).map(q=>`<button type="button" data-k="${q.id}" aria-pressed="${q===p}">${L(q.th,q.en)}</button>`).join('');
   $('pn').textContent=[L(p.nt||'',p.ne||''),moq(x)?L(`สั่งขั้นต่ำ ${moq(x)} ${un(x)}`,`Minimum order ${moq(x)} pcs`):''].filter(Boolean).join(' · ');
+  {const u=setOf(x),a=$('toSet').firstElementChild;$('toSet').hidden=!u;if(u){a.href=`/sets/?add=${u[0]}&v=${u[1]}`;a.textContent=p.ask?L('จัดเป็นชุดกับสินค้าอื่น','Combine it into a uniform set (in Thai)'):L('ดูราคาและจัดเป็นชุดตามธุรกิจ','See prices and build a uniform set (in Thai)')}}
   $('colBox').hidden=!p.col;$('colN').textContent=cname(x);
   $('color').innerHTML=(p.col||[]).map((c,i)=>{const n=[c[0],L(c[1],c[2])].filter(Boolean).join(' ');return`<button type="button" data-i="${i}" title="${n}" aria-label="${n}" aria-pressed="${i===x.color}" style="--c:${c[4]?`linear-gradient(${c[3]} 68%,${c[4]} 68%)`:c[3]}"></button>`}).join('');
   $('trimBox').hidden=!p.trim;
@@ -354,16 +357,16 @@ function product(){
   document.querySelectorAll('#szBox input').forEach(e=>e.value=x.sizes[e.dataset.z]||'');
   const svg=p.prev&&(shot<0||shot===0&&!shotted);
   $('shirt').toggleAttribute('hidden',!svg);$('ph').hidden=svg;
-  const n=Math.max(0,shot);if(!svg){$('phi').src=p.img[n];$('phi').alt=L(p.th,p.en)}
-  $('th').innerHTML=(p.prev?`<button type="button" data-n="-1" style="${svg?'border-color:var(--hot);':''}color:#11183a;font-size:13px;line-height:1.2">${L('ภาพ จำลอง','Preview')}</button>`:'')+p.img.map((s,i)=>`<button type="button" data-n="${i}" aria-label="${L('รูปแคตตาล็อก','Catalogue photo')} ${i+1}" style="${!svg&&i===n?'border-color:var(--hot)':''}"><img loading="lazy" src="${s}" alt=""></button>`).join('');
+  const n=p.pick?shotOf(x):Math.max(0,shot);if(!svg){$('phi').src=p.img[n];$('phi').alt=L(p.th,p.en)}
+  $('th').innerHTML=(p.prev?`<button type="button" data-n="-1" style="${svg?'border-color:var(--hot);':''}color:#11183a;font-size:13px;line-height:1.2">${L('ภาพ จำลอง','Preview')}</button>`:'')+p.img.map((s,i)=>`<button type="button" data-n="${i}" aria-label="${p.pick?L(...p.opt[0].v[i]):L('รูปแคตตาล็อก','Catalogue photo')+' '+(i+1)}" style="${!svg&&i===n?'border-color:var(--hot)':''}"><img loading="lazy" src="${s}" alt=""></button>`).join('');
 }
 let shotted=false,faqL='';
-$('th').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;shotted=n>=0;shot=n;product();if(n>=0)zoomP(n)};
+$('th').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(pr(it()).pick){it().opt[0]=n;draw();return}shotted=n>=0;shot=n;product();if(n>=0)zoomP(n)};
 let zi=0;
 let zl=[];
 const zoom=(n,list)=>{if(list)zl=list;zi=(n+zl.length)%zl.length;$('di').src=zl[zi][0];$('dn').textContent=`${zl[zi][1]} · ${zi+1}/${zl.length}`;$('dp').hidden=$('dx').hidden=zl.length<2;$('dw').scrollTop=0;if(!$('dlg').open)$('dlg').showModal()};
-const zoomP=n=>{const p=pr(it());zoom(n,p.img.map(s=>[s,L(p.th,p.en)]))};
-$('ph').onclick=()=>zoomP(Math.max(0,shot));
+const zoomP=n=>{const p=pr(it());zoom(n,p.img.map((s,i)=>[s,p.pick?L(...p.opt[0].v[i]):L(p.th,p.en)]))};
+$('ph').onclick=()=>zoomP(pr(it()).pick?shotOf(it()):Math.max(0,shot));
 $('dp').onclick=()=>zoom(zi-1);$('dx').onclick=()=>zoom(zi+1);$('dc').onclick=()=>$('dlg').close();
 $('dlg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')zoom(zi-1);if(e.key==='ArrowRight')zoom(zi+1)});
 
@@ -396,25 +399,28 @@ function svgOf(x){
 }
 // Lead times in working days, from the shop (25 Dec 2026). Over 100 pieces adds 3-5 days.
 const CUT=['polo-custom','jkc'],SHOP=['shop','refl'],LEAD={shop:[15,20],cut:[25,30],sub:[15,20],gift:[15,20],silk:[7,7],emb:[7,10],dft:[3,5],any:[7,10]};
-const leadOf=(x,tech)=>LEAD[CUT.includes(x.p)?'cut':SHOP.includes(x.p)?'shop':['cap','gift'].includes(pr(x).g)?'gift':pr(x).g==='sport'||x.tech==='sub'?'sub':tech||x.tech]||LEAD.any;
+const leadOf=(x,tech)=>LEAD[CUT.includes(x.p)?'cut':SHOP.includes(x.p)?'shop':['cap','gift','bag'].includes(pr(x).g)?'gift':pr(x).g==='sport'||x.tech==='sub'?'sub':tech||x.tech]||LEAD.any;
 const addDays=(d,n)=>{for(let i=0;i<n;i++)d=after(d);return d};
 // Work starts once the design is confirmed: the next opening day, so a brief sent now never counts today
 const startDay=()=>isOpen()?after(iso(bk())):nextDay();
-const lead=tech=>{const many=S.items.reduce((a,x)=>a+qty(x),0)>100,a=S.items.map(x=>leadOf(x,tech));return[Math.max(...a.map(v=>v[0]))+(many?3:0),Math.max(...a.map(v=>v[1]))+(many?5:0)]};
+// ask: made by request, so the shop confirms the time and no date is promised
+const timed=()=>S.items.filter(x=>!pr(x).ask),asks=()=>S.kind!=='track'&&S.kind!=='help'&&S.items.some(x=>pr(x).ask);
+const lead=tech=>{const many=timed().reduce((a,x)=>a+qty(x),0)>100,a=timed().map(x=>leadOf(x,tech));return[Math.max(...a.map(v=>v[0]))+(many?3:0),Math.max(...a.map(v=>v[1]))+(many?5:0)]};
 function eta(tech){
-  if(S.kind==='track'||S.kind==='help')return null;
+  if(S.kind==='track'||S.kind==='help'||!timed().length)return null;
   const d0=startDay(),[a,b]=lead(tech),x=addDays(d0,a),y=addDays(d0,b);
   return{d0,a,b,x,y,v:!S.date?'':S.date>=y?'ok':S.date>=x?'mid':'no'};
 }
 const longHol=()=>{const a=iso(bk()),b=startDay();return HOL.some(h=>h.from<=b&&h.to>=a)};
 const span=(x,y,f)=>x===y?f(x):x.slice(0,7)===y.slice(0,7)?`${+x.slice(8)}–${f(y)}`:`${f(x)} – ${f(y)}`;
 const dth=d=>new Intl.DateTimeFormat('th-TH-u-ca-gregory',{timeZone:'UTC',day:'numeric',month:'short'}).format(at0(d));
-const etaLine=()=>{const e=eta();return e?`ประเมินเวลา: ${{ok:'ทันตามคิวปกติ · ',mid:'มีโอกาสทัน ต้องยืนยันคิว · ',no:'ไม่ทันคิวปกติ ขอเช็กงานเร่ง · ','':''}[e.v]}เสร็จประมาณ ${span(e.x,e.y,dth)} (ถ้ายืนยันแบบ ${dth(e.d0)})`:''};
+const etaLine=()=>{const e=eta();return asks()?'เวลาผลิต: บางรายการร้านต้องยืนยัน':e?`ประเมินเวลา: ${{ok:'ทันตามคิวปกติ · ',mid:'มีโอกาสทัน ต้องยืนยันคิว · ',no:'ไม่ทันคิวปกติ ขอเช็กงานเร่ง · ','':''}[e.v]}เสร็จประมาณ ${span(e.x,e.y,dth)} (ถ้ายืนยันแบบ ${dth(e.d0)})`:''};
 function paintEta(){
   const e=eta(),B=$('eta');$('etaS').textContent='';
   const hold=longHol()?`<p class="hold">${L(`🔒 ส่งบรีฟตอนนี้ เราเก็บคิวให้ถึง${dt(after(startDay()),1)} ยังไม่ต้องมัดจำ`,`🔒 Send your brief now and we’ll hold your place in the queue until ${dt(after(startDay()),1)}. No deposit yet.`)}</p>`:'';
-  B.className=e?e.v:'';B.hidden=!e&&!hold;
-  if(!e){B.innerHTML=hold.replace(' class="hold"','');return}
+  const wait=asks()?`<p>${L('มีสินค้าสั่งผลิต ร้านจะยืนยันเวลาพร้อมใบเสนอราคา','Includes made-to-order items. We’ll confirm their timing with your quote.')}</p>`:'';
+  B.className=e?e.v:'';B.hidden=!e&&!hold&&!wait;
+  if(!e){B.innerHTML=wait+(wait?hold:hold.replace(' class="hold"',''));return}
   const f=d=>d?dt(d):'',w=span(e.x,e.y,f),n=e.a===e.b?e.a:`${e.a}–${e.b}`,d0=dt(e.d0,1),done=`<p class="d">${L(`เสร็จประมาณ ${w}`,`Ready around ${w}`)}</p>`;
   const say={
     '':[L(`งานนี้ใช้ประมาณ ${n} วันทำการ`,`This takes about ${n} working days`),done+`<p>${L('ใส่วันที่ต้องการรับ แล้วเราบอกทันทีว่าทันไหม','Add the date you need it and we’ll tell you right away if it fits.')}</p>`],
@@ -424,8 +430,8 @@ function paintEta(){
       :[L('คิวปกติไม่ทัน แต่ขอคิวเร่งได้','Not on the normal schedule, but you can ask for rush'),done+`<p>${L(`เรารับงานเร่ง เจ้าหน้าที่ต้องเช็กคิวก่อน และจะตอบคุณ${d0}`,`We do take rush jobs. Our staff need to check the queue and will answer you on ${d0}.`)}</p>`]
   }[e.v];
   let alt='';
-  if((e.v==='no'||e.v==='mid')&&S.items.every(x=>!CUT.includes(x.p)&&!SHOP.includes(x.p)&&!['cap','gift','sport'].includes(pr(x).g)&&x.pos!=='none')&&S.items.some(x=>x.tech!=='dft')){const q=eta('dft');if(q.v==='ok')alt=`<button type="button" id="toDft">${L(`เปลี่ยนเป็นสกรีน DFT ทันค่ะ (เสร็จประมาณ ${span(q.x,q.y,f)})`,`Switch to DFT print and we can make it (around ${span(q.x,q.y,f)})`)}</button>`}
-  B.innerHTML=`<b>${say[0]}</b>${say[1]}${alt}${hold}<p class="hint">${L(`นับ ${n} วันทำการ หลังยืนยันแบบ${d0} ทีมงานจะยืนยันวันจริงในใบเสนอราคา`,`Counts ${n} working days after you confirm the design on ${d0}. Your quote will carry the final date.`)}</p>`;
+  if((e.v==='no'||e.v==='mid')&&S.items.every(x=>!CUT.includes(x.p)&&!SHOP.includes(x.p)&&!['cap','gift','bag','sport'].includes(pr(x).g)&&x.pos!=='none')&&S.items.some(x=>x.tech!=='dft')){const q=eta('dft');if(q.v==='ok')alt=`<button type="button" id="toDft">${L(`เปลี่ยนเป็นสกรีน DFT ทันค่ะ (เสร็จประมาณ ${span(q.x,q.y,f)})`,`Switch to DFT print and we can make it (around ${span(q.x,q.y,f)})`)}</button>`}
+  B.innerHTML=`<b>${say[0]}</b>${say[1]}${wait}${alt}${hold}<p class="hint">${L(`นับ ${n} วันทำการ หลังยืนยันแบบ${d0} ทีมงานจะยืนยันวันจริงในใบเสนอราคา`,`Counts ${n} working days after you confirm the design on ${d0}. Your quote will carry the final date.`)}</p>`;
   $('etaS').textContent=L('เสร็จประมาณ ','Ready ~')+w;
 }
 const rush=()=>S.kind==='help'?!!S.date&&at0(S.date)<at0(nextDay())+11*DAY:eta()?.v==='no';
@@ -623,7 +629,7 @@ const TPL=[
  {id:'pillow',th:'หมอนอิง',en:'Cushion',f:['M62 66Q200 84 338 66Q320 212 338 358Q200 340 62 358Q80 212 62 66Z'],b:['M62 66Q200 84 338 66Q320 212 338 358Q200 340 62 358Q80 212 62 66Z'],l:[250,285,210],m:[750,285,210]},
  {id:'blank',th:'กระดานเปล่า',en:'Blank board',f:[],b:[],l:[300,290,200],m:[700,290,200]}
 ];
-const tplOf=x=>({'polo-custom':'polo',ls:'long',sweat:'long',bas:'tank',shorts:'shorts',refl:'shirt',pants:'pants',buck:'bucket',apron:'apron',um30:'umb',um22:'umb',blan:'blank',pillow:'pillow'})[x.p]||({polo:'polo',tee:'tee',shirt:'shirt',sport:'tee',work:'shop',jacket:'jacket',cap:'cap',gift:'bag'})[pr(x).g]||'tee';
+const tplOf=x=>({'polo-custom':'polo',ls:'long',sweat:'long',bas:'tank',shorts:'shorts',refl:'shirt',pants:'pants',buck:'bucket',apron:'apron',um30:'umb',um22:'umb',blan:'blank',pillow:'pillow'})[x.p]||({polo:'polo',tee:'tee',shirt:'shirt',sport:'tee',work:'shop',jacket:'jacket',cap:'cap',gift:'bag',bag:'bag',uni:'shirt'})[pr(x).g]||'tee';
 const tp=()=>TPL.find(t=>t.id===S.tp)||TPL[0];
 function setT(id){if(id===S.tp)return;if(S.tp)S.dz[S.tp]={sk:S.sk,lg:S.lg};const d=S.dz[id]||{sk:[],lg:[]};delete S.dz[id];S.tp=id;S.sk=d.sk;S.lg=d.lg;cur=drag=null;lsel=-1}
 // The board follows the product being filled in, until the customer picks another template
@@ -697,12 +703,12 @@ async function summary(){
   T(text().split('\n')[0].replace(/^[^ ]+ /,''),M,W-2*M,34,1,rush()?'#c22a0e':'#8a6200');
   T([S.name.trim()||'-',S.org.trim(),S.phone.trim()].filter(Boolean).join(' · '),M,W-2*M,30,1);
   if(S.kind!=='track')T('ต้องการรับ: '+(S.date?S.date.split('-').reverse().join('/'):'ยังไม่ระบุ'),M,W-2*M,28);
-  if(etaLine())T(etaLine(),M,W-2*M,28,1,{ok:'#13693d',no:'#c22a0e'}[eta().v]||'#8a6200');
+  if(etaLine())T(etaLine(),M,W-2*M,28,1,{ok:'#13693d',no:'#c22a0e'}[eta()?.v]||'#8a6200');
   if(docLines().length){rule();T(docLines()[0],M,W-2*M,28,1);for(const l of docLines().slice(1))T(l,M,W-2*M,28)}
   if(S.kind==='help'){rule();for(const l of helpLines())T(l,M,W-2*M,28)}
   else if(S.kind!=='track')for(const[i,x]of S.items.entries()){
     rule();const y0=y,p=pr(x),s=svgOf(x);
-    const m=await load(s?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="820" viewBox="0 0 400 410">${s.replace('opacity=".45"/><path d="M142 48L','opacity=".12"/><path d="M142 48L')}</svg>`):p.img[0]);
+    const m=await load(s?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="820" viewBox="0 0 400 410">${s.replace('opacity=".45"/><path d="M142 48L','opacity=".12"/><path d="M142 48L')}</svg>`):p.img[shotOf(x)]);
     if(m)pic(m,M,y0,300,300);
     T(`${i+1}. ${p.th}`,M+330,W-2*M-330,34,1);T(`${qty(x).toLocaleString()} ${UNIT[p.unit||0][0]}`,M+330,W-2*M-330,30,1,'#8a6200');
     for(const l of lines(x))T(l,M+330,W-2*M-330,26);
@@ -783,7 +789,23 @@ $('fq').oninput=search;
 $('fp').onchange=e=>{fpid=e.target.value;faq()};
 $('fuse').onclick=()=>{if(S.kind==='track'||S.kind==='help')S.kind='new';swap(fpid);draw();$('itemsBox').scrollIntoView()};
 // มาจากหน้าจัดชุดตามธุรกิจ (/sets/): เติมสินค้า จำนวน และข้อมูลติดต่อให้
-const SET={tee:['cc','cp'],over:'over',baby:'baby',kid:'kid',long:'ls',sweat:'sweat',polo:'polo-tk',cot:['cot100','cotsp'],ps013:'ps013',ps003:'ps003',ps019:'ps019',pg007:'pg007',cpoly:'polo-custom',subt:'sub',subp:'sub',apron:'apron',apronx:'apron',shirt:'oxford',mech:'shop',refl:'refl',work:['wtk','wtk','wib','wib'],jack:'jk',cap:['cap7','cap7',0,'hip','buck',0,'kcap'],tote:'bagc',bjute:'bagj',umb:['um22','um22','um30','um30']};
+// SET: สินค้าหน้าจัดชุด -> สินค้าหน้าบรีฟ (เป็นรายการแยกตามแบบ หรือค่าเดียว), SOPT: แบบ -> ตัวเลือกของหน้าบรีฟ
+const SET={tee:['cc','cp'],over:'over',baby:'baby',crop:'crop',kid:'kid',long:'ls',sweat:'sweat',polo:'polo-tk',cot:['cot100','cotsp'],ps013:'ps013',ps003:'ps003',ps019:'ps019',ps023:'ps023',pg007:'pg007',cpoly:'polo-custom',subt:'sub',subp:'sub',apron:'apron',apronx:'apronx',chef:'chef',scrub:'scrub',shirt:'oxford',mech:'shop',refl:'refl',work:['wtk','wtk','wib','wib'],jack:'jk',cap:['cap7','cap7',0,'hip','buck',0,'kcap'],tote:'bagc',bjute:'bagj',umb:['um22','um22','um30','um30']};
+for(const k of['bcanvas','bshop','bpvc','bsport','bdraw','bcool','bbread','btowel','bkid'])SET[k]=k;
+const SOPT={shirt:v=>({0:v>>1,1:v&1}),subt:v=>({0:v<2?v:undefined}),subp:()=>({0:2}),apron:v=>({0:v}),apronx:v=>({0:v}),chef:v=>({0:v}),scrub:v=>({0:v}),work:v=>v<2?{1:v}:{0:v-2},umb:v=>v<2?{0:1-v}:{},tote:()=>({0:2}),bjute:v=>({0:[4,2,3,5][v]}),cpoly:v=>({0:[2,1,4,5,6][v]})};
+const optsOf=(k,v)=>SOPT[k]?SOPT[k](v):SET[k]===k&&PM[k].pick?{0:v}:{};
+const idOf=(k,v)=>Object.hasOwn(SET,k)?(Array.isArray(SET[k])?SET[k][v]:SET[k])||'':'';
+// สินค้าและแบบที่เลือกอยู่ -> [สินค้า, แบบ] ของหน้าจัดชุด
+function setOf(x){
+  let best=null,n=-1;
+  for(const k in SET)for(let v=0;v<7;v++){
+    if(idOf(k,v)!==x.p||(!Array.isArray(SET[k])&&v&&!SOPT[k]&&!PM[x.p].pick))continue;
+    const o=optsOf(k,v),e=Object.entries(o);if(e.some(([i,j])=>j===undefined||!PM[x.p].opt?.[i]?.v[j]))continue;
+    const s=e.filter(([i,j])=>(x.opt[i]||0)===j).length-e.filter(([i,j])=>(x.opt[i]||0)!==j).length*2;
+    if(!best||s>n){best=[k,v];n=s}
+  }
+  return best;
+}
 function fromSets(){
   if(new URLSearchParams(location.search).get('from')!=='sets')return;
   let h;try{h=JSON.parse(localStorage.getItem('pkcs-set-handoff'));localStorage.removeItem('pkcs-set-handoff')}catch(e){}
@@ -791,15 +813,16 @@ function fromSets(){
   if(!h||!Array.isArray(h.items)||!h.items.length||!(Date.now()-h.t<36e5))return;
   const items=[],rest=[],spec=[],f=fresh();
   for(const i of h.items){
-    const m=SET[i.p],id=Array.isArray(m)?m[i.v]:m;
+    const id=idOf(i.p,i.v);
     if(!id||!PM[id]||items.length>=6){rest.push(`${i.n} ${i.q} ชิ้น`);continue}
-    const x=mkItem(id),p=PM[id],g=p.sz&&p.sz.length===1?p.sz[0].s:[],l=i.l||[],front=l.some(k=>['e1','d1','u1'].includes(k)),back=l.some(k=>['e2','e3','d3','d4','s2'].includes(k));
+    const x=mkItem(id),p=PM[id],mw=['ps003','ps013','pg007'].includes(id),gi=mw?i.v:0,g=p.sz&&(p.sz.length===1||mw||id==='cc'||id==='sub')?p.sz[gi].s:[],l=i.l||[],front=l.some(k=>['e1','d1','u1'].includes(k)),back=l.some(k=>['e2','e3','d3','d4','s2'].includes(k));
     x.approx=String(i.q);
-    if(i.sz){const e=Object.entries(i.sz).filter(a=>a[1]>0).map(([z,n])=>[g.find(s=>s===z||s.replace('XXL','2XL')===z||s.startsWith(z+'(')),n]);if(e.length&&e.every(a=>a[0]))x.sizes=Object.fromEntries(e.map(a=>[a[0],String(a[1])]))}
+    if(i.sz){const e=Object.entries(i.sz).filter(a=>a[1]>0).map(([z,n])=>[g.find(s=>s===z||s.replace('XXL','2XL')===z||s.startsWith(z+'(')),n]);if(e.length&&e.every(a=>a[0]))x.sizes=Object.fromEntries(e.map(a=>[key(p,gi,a[0]),String(a[1])]));else spec.push(i.n+' ไซส์ '+Object.entries(i.sz).filter(a=>a[1]>0).map(a=>a.join('=')).join(', '))}else if(mw)spec.push(i.n);
     if(x.tech!=='sub')x.tech=!l.length?'any':{e:'emb',d:'dft',s:'silk'}[l[0][0]]||'any';
     x.pos=front&&back?'both':back?'back':'left';
-    if(id==='polo-custom'){const j=p.opt[0].v.findIndex(v=>i.n.includes('ผ้า '+v[0]));if(j>0)x.opt[0]=j}
-    if(i.p==='apronx')spec.push(i.n);
+    Object.assign(x.opt,optsOf(i.p,i.v));if(id==='sub'&&i.x)x.opt[1]=1;
+    if(i.p==='tote'||i.p==='mech')x.txt=i.n.replace(/^\S+\s/,'');
+    if((i.p==='apron'&&i.v)||(i.p==='umb'&&i.v>1)||(i.p==='cap'&&i.v===1)||(i.p==='cpoly'&&i.x))spec.push(i.n);
     items.push(x);
   }
   Object.assign(S,{kind:'new',cur:0,items:items.length?items:[item()],id:f.id,key:f.key});
@@ -820,6 +843,11 @@ const start=d=>{
 };
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 // Links from the shop site: ?g=polo opens a product group, ?lang=en picks the language
+// จากหน้าจัดชุด: /?item=สินค้า&v=แบบ เปิดสินค้านั้นในแคตตาล็อก
+{const u=new URLSearchParams(location.search),k=u.get('item'),v=+u.get('v')||0;if(S&&k){const id=idOf(k,v)||(k==='cap'?'cap7':'');
+  if(id){if(S.kind==='track'||S.kind==='help')S.kind='new';const w=Object.entries(optsOf(k,v)),j=S.items.findIndex(x=>x.p===id&&(!qty(x)||w.every(([i,o])=>(x.opt[i]||0)===o)));if(j>=0)S.cur=j;else if(!qty(it()))swap(id);else if(S.items.length<6){S.items.push(mkItem(id));S.cur=S.items.length-1}
+    if(it().p===id&&!qty(it()))Object.assign(it().opt,optsOf(k,v));shot=0;shotted=true;draw();setTimeout(()=>$(innerWidth<821?'ph':'itemsBox').scrollIntoView(),300)}
+  history.replaceState(null,'',location.pathname)}}
 {const u=new URLSearchParams(location.search),go=u.get('g'),x=P.find(p=>p.g===go);const k=KIND.some(q=>q[0]===u.get('k'))?u.get('k'):'';if(S&&(x||k||['th','en'].includes(u.get('lang')))){if(k)S.kind=k;if(['th','en'].includes(u.get('lang')))S.lang=u.get('lang');if(x){if(S.kind==='track'||S.kind==='help')S.kind='new';if(pr(it()).g!==go){if(qty(it())&&S.items.length<6){S.items.push(mkItem(x.id));S.cur=S.items.length-1}else swap(x.id)}}draw();if(x||k)setTimeout(()=>(k==='track'?$('name').closest('fieldset'):k?$('f'):$('itemsBox')).scrollIntoView(),300);history.replaceState(null,'',location.pathname+location.hash)}}
 {const sk=()=>{if(location.hash!=='#skBox'||!S)return;if(S.kind==='track'){S.kind='new';draw()}setTimeout(()=>$('skBox').scrollIntoView(),300)};sk();addEventListener('hashchange',sk)}
 fetch(API+'/info',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.holidays)){HOL=j.holidays;faqL='';const c=code;shop();faq();if(!c)live()}}).catch(()=>{});
