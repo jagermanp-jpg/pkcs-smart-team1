@@ -72,32 +72,32 @@ const LOGOS = {
   s2: { n: 'สกรีน A3', col: 30, block: 500, lead: [7, 7] },
   u1: { n: 'พิมพ์ UV 8–10 ซม.', c: 'พิมพ์ UV หน้าหมวก', p: 100, min: 10 }
 };
-// ชุดแนะนำ: [สินค้า, แบบ, จำนวนต่อคน, [โลโก้]]
-// bags: กระเป๋าที่เสนอเพิ่มของแต่ละธุรกิจ [สินค้า, แบบ]
-const E = ['e1'];
+// สินค้าที่ให้เลือกในแต่ละธุรกิจ [สินค้า, แบบ] ลูกค้ากดเลือกเอง
+// w: ของที่คนในทีมใส่, g: ของสำหรับลูกค้าหรือแขก (gl คือหัวข้อ)
 const BUSINESSES = [
-  { id: 'cafe', n: 'คาเฟ่', sets: [[['tee', 0, 1, ['d1']]], [['tee', 0, 1, ['d1']], ['apron', 0, 1, E]], [['tee', 0, 2, ['d1']], ['apronx', 0, 1, E], ['cap', 0, 1, E], ['tote', 1, 1, ['d2']]]], bags: [['tote', 1], ['bcanvas', 0], ['bbread', 0], ['bcool', 0]] },
-  { id: 'rest', n: 'ร้านอาหาร', sets: [[['polo', 0, 1, E]], [['polo', 0, 1, E], ['apron', 0, 1, E]], [['polo', 0, 2, E], ['apron', 0, 1, E], ['chef', 0, 0.3, E]]], bags: [['tote', 2], ['bshop', 0], ['bcool', 0], ['bkid', 0]] },
-  { id: 'hotel', n: 'โรงแรม รีสอร์ต', sets: [[['polo', 0, 2, E]], [['cot', 1, 2, E]], [['cot', 1, 3, E], ['cap', 0, 1, E], ['umb', 3, 0.1, ['d1']]]], bags: [['bjute', 1], ['bcanvas', 4], ['bsport', 0], ['btowel', 0], ['bpvc', 0]] },
-  { id: 'spa', n: 'Wellness Spa', sets: [[['shirt', 2, 1, E]], [['shirt', 2, 2, E]], [['shirt', 2, 2, E], ['apron', 0, 1, E], ['tote', 1, 1, ['d2']]]], bags: [['bjute', 1], ['bsport', 0], ['bcanvas', 2], ['btowel', 0]] },
-  { id: 'tour', n: 'ท่องเที่ยว ดำน้ำ เจ็ตสกี', sets: [[['tee', 1, 1, ['d1', 'd3']]], [['tee', 1, 2, ['d1', 'd3']], ['cap', 4, 1, E]], [['subp', 0, 2, []], ['cap', 4, 1, E], ['tote', 2, 1, ['d2']]]], bags: [['tote', 2], ['bsport', 0], ['bpvc', 4], ['bdraw', 0], ['bcool', 1]] },
-  { id: 'yacht', n: 'เรือยอชต์ นำเที่ยว', sets: [[['polo', 0, 1, E]], [['ps003', 0, 2, E], ['cap', 0, 1, E]], [['ps003', 0, 2, E], ['jack', 0, 1, E], ['cap', 0, 1, E], ['tote', 2, 1, ['d2']]]], bags: [['bjute', 2], ['bcanvas', 4], ['bpvc', 0], ['bcool', 1], ['btowel', 0]] },
-  { id: 'clinic', n: 'คลินิก', sets: [[['scrub', 0, 1, E]], [['scrub', 1, 1, E]], [['scrub', 1, 2, E], ['polo', 0, 1, E]]], bags: [['tote', 0], ['bshop', 0], ['bcanvas', 0], ['bdraw', 1]] },
-  { id: 'nail', n: 'ร้านทำเล็บ', sets: [[['apron', 1, 1, E]], [['baby', 0, 1, ['d1']], ['apron', 0, 1, E]], [['baby', 0, 2, ['d1']], ['apronx', 0, 1, E], ['tote', 0, 1, ['d1']]]], bags: [['tote', 0], ['bpvc', 3], ['bdraw', 1]] },
-  { id: 'hair', n: 'ร้านเสริมสวย', sets: [[['tee', 0, 1, ['d1']]], [['polo', 0, 1, E], ['apron', 0, 1, E]], [['polo', 0, 2, E], ['apronx', 1, 1, E]]], bags: [['tote', 1], ['bshop', 0], ['bpvc', 2]] },
-  { id: 'wash', n: 'Car wash ล้างรถ', sets: [[['tee', 1, 1, ['d3']]], [['tee', 1, 2, ['d3']], ['cap', 0, 1, E]], [['tee', 1, 2, ['d3']], ['mech', 0, 1, E], ['cap', 0, 1, E]]], bags: [['tote', 0], ['bshop', 0], ['bcool', 0]] },
-  { id: 'build', n: 'ก่อสร้าง รับเหมา', sets: [[['work', 1, 1, ['s1']]], [['mech', 1, 1, E], ['tee', 1, 1, ['d1']]], [['refl', 0, 1, ['e1', 'e3']], ['tee', 1, 2, ['d1']], ['cap', 0, 1, E]]], bags: [['tote', 2], ['bshop', 0], ['bcool', 1]] },
-  { id: 'guard', n: 'รักษาความปลอดภัย', sets: [[['polo', 0, 1, ['e1', 'd3']]], [['mech', 0, 2, ['e1', 'e3']], ['cap', 0, 1, E]], [['mech', 0, 2, ['e1', 'e3']], ['jack', 0, 1, ['e1', 'e3']], ['cap', 0, 1, E]]], bags: [['tote', 2], ['bsport', 1], ['bcool', 0]] },
-  { id: 'bank', n: 'ธนาคาร Exchange', sets: [[['polo', 0, 1, E]], [['shirt', 1, 2, E]], [['shirt', 1, 2, E], ['jack', 0, 1, E], ['umb', 0, 1, ['d1']]]], bags: [['tote', 1], ['bjute', 1], ['bshop', 3], ['bcanvas', 1]] },
-  { id: 'office', n: 'บริษัท ออฟฟิศ', sets: [[['polo', 0, 1, E]], [['ps003', 0, 2, E]], [['shirt', 1, 2, E], ['jack', 0, 1, E]]], bags: [['tote', 1], ['bcanvas', 0], ['bshop', 0], ['bcool', 0]] },
-  { id: 'school', n: 'โรงเรียน มหาวิทยาลัย', sets: [[['subt', 0, 1, []]], [['subp', 0, 1, []], ['tote', 1, 1, ['d2']]], [['subp', 0, 1, []], ['jack', 0, 1, ['e1', 'e3']], ['tote', 1, 1, ['d2']]]], bags: [['tote', 1], ['bdraw', 0], ['bshop', 0], ['bkid', 0]] },
-  { id: 'sport', n: 'งานกีฬา งานวิ่ง', sets: [[['subt', 0, 1, []]], [['subt', 0, 1, []], ['cap', 0, 1, ['d1']]], [['subp', 0, 1, []], ['cap', 0, 1, ['d1']], ['tote', 0, 1, ['d2']]]], bags: [['tote', 0], ['bdraw', 0], ['bsport', 1], ['bsport', 2], ['bcool', 1]] },
-  { id: 'event', n: 'งานอีเวนต์', sets: [[['tee', 0, 1, ['d3']]], [['polo', 0, 1, ['e1', 'd3']], ['cap', 0, 1, ['d1']]], [['subp', 0, 1, []], ['cap', 0, 1, ['d1']], ['tote', 1, 1, ['d3']]]], bags: [['tote', 1], ['bcanvas', 0], ['bshop', 1], ['bpvc', 0]] },
-  { id: 'wedding', n: 'งานแต่ง Wedding', sets: [[['tote', 1, 1, ['d3']]], [['tee', 0, 1, ['d3']], ['tote', 1, 1, ['d3']]], [['shirt', 2, 1, E], ['tote', 1, 1, ['d2']], ['umb', 0, 1, ['d1']]]], bags: [['bjute', 0], ['bcanvas', 2], ['bdraw', 1], ['btowel', 0]] },
-  { id: 'brand', n: 'เจ้าของแบรนด์', sets: [[['tee', 0, 1, ['s2']]], [['over', 0, 1, ['d4']]], [['over', 0, 1, ['d4', 'd1']], ['sweat', 0, 1, ['d4']], ['tote', 2, 1, ['d3']]]], bags: [['tote', 2], ['bcanvas', 1], ['bpvc', 1], ['bshop', 2], ['bdraw', 1]] },
-  { id: 'other', n: 'ธุรกิจอื่น ๆ', sets: [[['tee', 0, 1, ['d1']]], [['polo', 0, 1, E], ['cap', 0, 1, E]], [['polo', 0, 2, E], ['cap', 0, 1, E], ['jack', 0, 1, E]]], bags: [['tote', 1], ['bcanvas', 0], ['bshop', 0], ['bcool', 0]] }
+  { id: 'cafe', n: 'คาเฟ่', w: [['tee', 0], ['polo', 0], ['apron', 0], ['apronx', 0], ['cap', 0]], wl: 'ชุดพนักงาน', g: [['tote', 1], ['bcanvas', 0], ['bbread', 0], ['bcool', 0]], gl: 'ของขายและของแจกลูกค้า' },
+  { id: 'rest', n: 'ร้านอาหาร', w: [['polo', 0], ['tee', 0], ['apron', 0], ['apron', 1], ['chef', 0], ['cap', 0]], wl: 'ชุดพนักงาน', g: [['tote', 1], ['bshop', 0], ['bcool', 0], ['bkid', 0]], gl: 'ของขายและของแจกลูกค้า' },
+  { id: 'hotel', n: 'โรงแรม รีสอร์ต', w: [['polo', 0], ['ps019', 0], ['cot', 1], ['shirt', 0], ['shirt', 1], ['shirt', 2]], wl: 'ชุดพนักงาน', g: [['tote', 1], ['umb', 3], ['cap', 4], ['bjute', 1], ['bsport', 0], ['btowel', 0], ['bcanvas', 4]], gl: 'ของใช้และของที่ระลึกสำหรับแขก' },
+  { id: 'spa', n: 'Wellness Spa', w: [['shirt', 2], ['polo', 0], ['scrub', 1], ['apron', 0]], wl: 'ชุดพนักงาน', g: [['tote', 1], ['bjute', 1], ['btowel', 0], ['bcanvas', 2]], gl: 'ของใช้และของที่ระลึกสำหรับลูกค้า' },
+  { id: 'tour', n: 'ท่องเที่ยว ดำน้ำ เจ็ตสกี', w: [['tee', 1], ['long', 0], ['subp', 0], ['cap', 4], ['cap', 5]], wl: 'ชุดพนักงาน', g: [['tote', 2], ['bsport', 0], ['bpvc', 4], ['bdraw', 0], ['bcool', 1], ['btowel', 0]], gl: 'ของใช้และของที่ระลึกสำหรับลูกทัวร์' },
+  { id: 'yacht', n: 'เรือยอชต์ นำเที่ยว', w: [['polo', 0], ['ps003', 0], ['ps023', 0], ['jack', 0], ['cap', 0]], wl: 'ชุดพนักงาน', g: [['tote', 2], ['btowel', 0], ['bcanvas', 4], ['bpvc', 0], ['bcool', 1]], gl: 'ของใช้และของที่ระลึกสำหรับแขก' },
+  { id: 'clinic', n: 'คลินิก', w: [['scrub', 1], ['scrub', 0], ['polo', 0], ['shirt', 0]], wl: 'ชุดพนักงาน', g: [['tote', 0], ['bshop', 0], ['bdraw', 1]], gl: 'ของแจกคนไข้และลูกค้า' },
+  { id: 'nail', n: 'ร้านทำเล็บ', w: [['apron', 1], ['apron', 0], ['baby', 0], ['tee', 0]], wl: 'ชุดพนักงาน', g: [['tote', 0], ['bpvc', 3], ['bdraw', 1]], gl: 'ของขายและของแจกลูกค้า' },
+  { id: 'hair', n: 'ร้านเสริมสวย', w: [['tee', 0], ['polo', 0], ['apron', 0], ['apronx', 1]], wl: 'ชุดพนักงาน', g: [['tote', 1], ['bshop', 0], ['bpvc', 2]], gl: 'ของขายและของแจกลูกค้า' },
+  { id: 'wash', n: 'Car wash ล้างรถ', w: [['tee', 1], ['polo', 0], ['mech', 0], ['cap', 0]], wl: 'ชุดพนักงาน', g: [['tote', 0], ['umb', 0], ['bshop', 0], ['bcool', 0]], gl: 'ของแจกลูกค้า' },
+  { id: 'build', n: 'ก่อสร้าง รับเหมา', w: [['tee', 1], ['work', 1], ['mech', 1], ['refl', 0], ['cap', 5]], wl: 'ชุดพนักงาน', g: [['tote', 2], ['umb', 2], ['bshop', 0], ['bcool', 1]], gl: 'ของแจกลูกค้า' },
+  { id: 'guard', n: 'รักษาความปลอดภัย', w: [['polo', 0], ['mech', 0], ['tee', 0], ['jack', 0], ['cap', 0]], wl: 'ชุดเจ้าหน้าที่', g: [['bsport', 1], ['bdraw', 0]], gl: 'กระเป๋าสำหรับทีม' },
+  { id: 'bank', n: 'ธนาคาร Exchange', w: [['polo', 0], ['ps019', 0], ['shirt', 0], ['shirt', 1], ['jack', 0]], wl: 'ชุดพนักงาน', g: [['tote', 1], ['umb', 0], ['umb', 1], ['bjute', 1], ['bshop', 3]], gl: 'ของขวัญและของที่ระลึกลูกค้า' },
+  { id: 'office', n: 'บริษัท ออฟฟิศ', w: [['polo', 0], ['ps003', 0], ['cot', 0], ['shirt', 1], ['jack', 0]], wl: 'ชุดพนักงาน', g: [['tote', 1], ['umb', 0], ['bcanvas', 0], ['bcool', 0]], gl: 'ของขวัญและของที่ระลึก' },
+  { id: 'school', n: 'โรงเรียน มหาวิทยาลัย', w: [['polo', 0], ['tee', 0], ['subt', 0], ['subp', 0], ['jack', 0], ['kid', 0]], wl: 'เสื้อนักเรียนและบุคลากร', g: [['tote', 1], ['cap', 0], ['bdraw', 0], ['bkid', 0]], gl: 'กระเป๋าและของที่ระลึก' },
+  { id: 'sport', n: 'งานกีฬา งานวิ่ง', w: [['subt', 0], ['subt', 1], ['subp', 0], ['tee', 1]], wl: 'เสื้อกีฬา', g: [['tote', 0], ['cap', 0], ['bdraw', 0], ['bsport', 2], ['bsport', 1]], gl: 'ของแจกนักกีฬา' },
+  { id: 'event', n: 'งานอีเวนต์', w: [['tee', 0], ['polo', 0], ['subp', 0], ['cap', 0]], wl: 'เสื้อและหมวกทีมงาน', g: [['tote', 1], ['umb', 0], ['bshop', 1], ['bcanvas', 0], ['bpvc', 0]], gl: 'ของแจกในงาน' },
+  { id: 'wedding', n: 'งานแต่ง Wedding', w: [['tee', 0], ['shirt', 2]], wl: 'เสื้อสำหรับงาน', g: [['tote', 1], ['umb', 0], ['bjute', 0], ['bcanvas', 2], ['bdraw', 1]], gl: 'ของชำร่วย' },
+  { id: 'brand', n: 'เจ้าของแบรนด์', w: [['tee', 0], ['over', 0], ['baby', 0], ['crop', 0], ['long', 0], ['sweat', 0]], wl: 'เสื้อสำหรับทำแบรนด์', g: [['tote', 2], ['cap', 0], ['cap', 3], ['cap', 4], ['bcanvas', 1], ['bpvc', 1], ['bshop', 2]], gl: 'กระเป๋าและหมวก' },
+  { id: 'other', n: 'ธุรกิจอื่น ๆ', w: [['tee', 0], ['polo', 0], ['shirt', 0], ['apron', 0], ['jack', 0], ['cap', 0]], wl: 'ชุดพนักงาน', g: [['tote', 1], ['umb', 0], ['bcanvas', 0], ['bshop', 0], ['bcool', 0]], gl: 'ของแจกและของที่ระลึก' }
 ];
-const TIERS = ['เริ่มต้น', 'แนะนำ', 'ครบชุด'];
+// แพ็กเกจ: งบก่อน VAT
+const PACKS = [[3000, 'สตาร์เตอร์'], [5000, 'สตาร์เตอร์'], [10000, 'มาตรฐาน']];
 const VAT = 0.07;                             // ราคาทั้งหมดยังไม่รวม VAT
 const SPLIT = { S: 2, M: 3, L: 3, XL: 2 };   // สัดส่วนไซส์ตั้งต้นก่อนลูกค้าแก้
 
@@ -153,7 +153,16 @@ function makeItem(p, v, q, l, m) {
   if (PRODUCTS[p].v[v].s) it.sz = splitSizes(PRODUCTS[p].v[v], q);
   return it;
 }
-function makeSet(b, t, people) {
-  return BUSINESSES.find(x => x.id === b).sets[t].map(([p, v, m, l]) => makeItem(p, v, Math.max(1, Math.ceil(+(people * m).toFixed(4))), l, m));
+// โลโก้เล็ก 1 จุดที่ใส่ให้ตอนเลือก "ใส่โลโก้"
+const small = p => ['tee', 'over', 'baby', 'crop', 'kid', 'long', 'sweat', 'tote', 'umb'].includes(p) ? 'd1' : 'e1';
+// จำนวนมากที่สุดที่ซื้อได้ในงบ ถ้าขั้นต่ำยังเกินงบ ได้ 0
+function fit(p, v, l, money) {
+  const P = PRODUCTS[p], V = P.v[v], step = P.pack || 1, min = Math.max(P.pack || 1, P.min || 0, V.tier ? V.tier[0][0] : 1);
+  const cost = n => calc(makeItem(p, v, n, l)).total;
+  if (P.q || cost(min) > money) return 0;
+  let a = min, b = min;
+  while (b < 20000 && cost(b) <= money) { a = b; b += Math.max(step, Math.floor(b / step) * step); }
+  while (b - a > step) { const m = a + Math.floor((b - a) / 2 / step) * step; if (m === a) break; if (cost(m) <= money) a = m; else b = m; }
+  return a;
 }
-if (typeof module !== 'undefined') module.exports = { PRODUCTS, LOGOS, BUSINESSES, calc, calcAll, makeItem, makeSet, splitSizes };
+if (typeof module !== 'undefined') module.exports = { PRODUCTS, LOGOS, BUSINESSES, calc, calcAll, makeItem, fit, small, PACKS, splitSizes };

@@ -58,7 +58,7 @@ dialog button{min-height:46px;min-width:46px;padding:0 16px;border:1.5px solid #
 <h1 data-en="Brief us on your uniforms, any day, any time">บรีฟงานเสื้อและยูนิฟอร์ม ได้ทุกวัน ทุกเวลา</h1>
 <p data-en="Choose a product, add your logo and rough idea, and send it to us on LINE.">เลือกสินค้า ใส่โลโก้และแบบคร่าว ๆ แล้วส่งให้เราทาง LINE</p>
 <div id="hol" role="status"></div>
-<p><a class="send" href="/sets/" style="min-height:46px;white-space:normal" data-en="Price estimate by business type (in Thai)">ประเมินราคาเบื้องต้น จัดชุดตามธุรกิจ</a></p>
+<p><a class="send" href="/sets/" style="min-height:46px;white-space:normal" data-en="Price estimate by budget (in Thai)">ประเมินราคาเบื้องต้น เลือกแพ็กเกจตามงบ</a></p>
 <p><a href="#work" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 18px 8px 0" data-en="See our work">ดูผลงานของเรา</a><a href="#etaBox" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 18px 8px 0" data-en="Will it be ready in time?">เช็กว่างานทันไหม</a><a href="#faq" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 0" data-en="Questions and answers">ถาม-ตอบทุกสินค้า</a></p>
 <svg id="shirt" viewBox="0 0 400 410" role="img" aria-label="ภาพตัวอย่างเสื้อ"></svg>
 <button class="ph" id="ph" type="button" hidden><img id="phi" alt=""></button>
@@ -347,7 +347,7 @@ function product(){
   const x=it(),p=pr(x);
   $('prod').innerHTML=P.filter(q=>q.g===p.g).map(q=>`<button type="button" data-k="${q.id}" aria-pressed="${q===p}">${L(q.th,q.en)}</button>`).join('');
   $('pn').textContent=[L(p.nt||'',p.ne||''),moq(x)?L(`สั่งขั้นต่ำ ${moq(x)} ${un(x)}`,`Minimum order ${moq(x)} pcs`):''].filter(Boolean).join(' · ');
-  {const u=setOf(x),a=$('toSet').firstElementChild;$('toSet').hidden=!u;if(u){a.href=`/sets/?add=${u[0]}&v=${u[1]}`;a.textContent=p.ask?L('จัดเป็นชุดกับสินค้าอื่น','Combine it into a uniform set (in Thai)'):L('ดูราคาและจัดเป็นชุดตามธุรกิจ','See prices and build a uniform set (in Thai)')}}
+  {const u=setOf(x),a=$('toSet').firstElementChild;$('toSet').hidden=!u;if(u){a.href=`/sets/?add=${u[0]}&v=${u[1]}`;a.textContent=p.ask?L('เลือกรวมกับสินค้าอื่น','Combine it with other products (in Thai)'):L('ดูราคาและเลือกตามงบ','See prices and choose by budget (in Thai)')}}
   $('colBox').hidden=!p.col;$('colN').textContent=cname(x);
   $('color').innerHTML=(p.col||[]).map((c,i)=>{const n=[c[0],L(c[1],c[2])].filter(Boolean).join(' ');return`<button type="button" data-i="${i}" title="${n}" aria-label="${n}" aria-pressed="${i===x.color}" style="--c:${c[4]?`linear-gradient(${c[3]} 68%,${c[4]} 68%)`:c[3]}"></button>`}).join('');
   $('trimBox').hidden=!p.trim;
@@ -475,7 +475,7 @@ const estLines=()=>['ราคาประเมินเบื้องต้�
 function paintEst(){
   const e=$('est');e.hidden=!estOn();if(e.hidden)return;
   const p=(t,b)=>{const x=document.createElement(b?'b':'p');x.textContent=t;return x},d=document.createElement('button'),a=document.createElement('a');
-  a.href='/sets/';a.textContent=L('กลับไปแก้ชุดและราคา','Back to sets and prices');a.style.color='var(--hot)';d.type='button';d.textContent=L('ลบราคานี้','Remove this estimate');d.onclick=()=>{delete S.est;draw()};
+  a.href='/sets/';a.textContent=L('กลับไปแก้รายการและราคา','Back to items and prices');a.style.color='var(--hot)';d.type='button';d.textContent=L('ลบราคานี้','Remove this estimate');d.onclick=()=>{delete S.est;draw()};
   const r=document.createElement('p');r.append(a,d);
   e.replaceChildren(p(L('ราคาประเมินเบื้องต้น ','Price estimate: ')+S.est.h,1),...S.est.l.map(l=>p(l)),...S.est.t.map(t=>p(t,1)),...(S.est.k!==estKey()?[p(L('แก้รายการแล้ว ราคานี้เป็นราคาก่อนแก้ ร้านจะคิดให้ใหม่','You changed the items, so we will work out the price again.'))]:[]),r);
 }
