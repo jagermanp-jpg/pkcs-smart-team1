@@ -22,6 +22,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
 @media(max-width:820px){main{display:block}}
+#est{border:1.5px solid var(--gold);border-radius:10px;padding:12px 14px;margin-bottom:14px}#est p{margin:4px 0;font-size:15px}#est b{display:block}#est p:last-child{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#est button{background:none;border:0;padding:0;min-height:44px;color:inherit;text-decoration:underline;font:inherit}
 </style>
 </head>
 <body>
@@ -57,7 +58,7 @@ dialog button{min-height:46px;min-width:46px;padding:0 16px;border:1.5px solid #
 <h1 data-en="Brief us on your uniforms, any day, any time">บรีฟงานเสื้อและยูนิฟอร์ม ได้ทุกวัน ทุกเวลา</h1>
 <p data-en="Choose a product, add your logo and rough idea, and send it to us on LINE.">เลือกสินค้า ใส่โลโก้และแบบคร่าว ๆ แล้วส่งให้เราทาง LINE</p>
 <div id="hol" role="status"></div>
-<p><a class="send" href="/sets/" style="min-height:46px;white-space:normal" data-en="Not sure what to order? See uniform sets and prices (in Thai)">ยังไม่รู้จะสั่งอะไร? จัดชุดตามธุรกิจ รู้งบทันที</a></p>
+<p><a class="send" href="/sets/" style="min-height:46px;white-space:normal" data-en="Price estimate by business type (in Thai)">ประเมินราคาเบื้องต้น จัดชุดตามธุรกิจ</a></p>
 <p><a href="#work" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 18px 8px 0" data-en="See our work">ดูผลงานของเรา</a><a href="#etaBox" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 18px 8px 0" data-en="Will it be ready in time?">เช็กว่างานทันไหม</a><a href="#faq" style="color:var(--gold);font-weight:600;text-underline-offset:4px;display:inline-block;padding:8px 0" data-en="Questions and answers">ถาม-ตอบทุกสินค้า</a></p>
 <svg id="shirt" viewBox="0 0 400 410" role="img" aria-label="ภาพตัวอย่างเสื้อ"></svg>
 <button class="ph" id="ph" type="button" hidden><img id="phi" alt=""></button>
@@ -112,6 +113,7 @@ pre{margin:0;padding:16px;border-radius:8px;background:var(--fill);font:inherit;
 
 <fieldset id="itemsBox">
 <h2 data-en="Choose your products">เลือกสินค้าที่ต้องการ</h2>
+<div id="est" hidden></div>
 <div class="opts" id="tabs"></div>
 <div><span class="lb" data-en="Category">หมวดสินค้า</span><div class="opts" id="group"></div></div>
 <div><span class="lb" data-en="Model">รุ่น / แบบ</span><div class="opts" id="prod"></div><p class="hint" id="pn" style="margin-top:8px"></p><p id="toSet" style="margin-top:8px"><a style="color:var(--hot)"></a></p></div>
@@ -466,6 +468,17 @@ function missing(th){
   if(!logo&&!(S.kind!=='help'&&S.items.every(bare)))m.push(T('ไฟล์โลโก้','logo file'));
   return m;
 }
+// Estimate carried over from /sets/. If the items change here, the figures are marked as from before the change
+const estKey=()=>JSON.stringify(S.items.map(x=>[x.p,x.opt,x.sizes,x.approx,x.tech,x.pos]));
+const estOn=()=>S.est&&Array.isArray(S.est.l)&&(S.kind==='new'||S.kind==='again');
+const estLines=()=>['ราคาประเมินเบื้องต้น: '+S.est.h+(S.est.k!==estKey()?' (ก่อนแก้รายการ)':''),...S.est.l.map(l=>'- '+l),...S.est.t];
+function paintEst(){
+  const e=$('est');e.hidden=!estOn();if(e.hidden)return;
+  const p=(t,b)=>{const x=document.createElement(b?'b':'p');x.textContent=t;return x},d=document.createElement('button'),a=document.createElement('a');
+  a.href='/sets/';a.textContent=L('กลับไปแก้ชุดและราคา','Back to sets and prices');a.style.color='var(--hot)';d.type='button';d.textContent=L('ลบราคานี้','Remove this estimate');d.onclick=()=>{delete S.est;draw()};
+  const r=document.createElement('p');r.append(a,d);
+  e.replaceChildren(p(L('ราคาประเมินเบื้องต้น ','Price estimate: ')+S.est.h,1),...S.est.l.map(l=>p(l)),...S.est.t.map(t=>p(t,1)),...(S.est.k!==estKey()?[p(L('แก้รายการแล้ว ราคานี้เป็นราคาก่อนแก้ ร้านจะคิดให้ใหม่','You changed the items, so we will work out the price again.'))]:[]),r);
+}
 const helpLines=()=>['ใช้กับงาน: '+USE[S.use][1],'ต้องการ: '+(S.want.trim()||'-'),'จำนวน: '+(num(S.people)?num(S.people).toLocaleString():'ยังไม่ระบุ')].concat(num(S.cash)?['งบรวม: '+num(S.cash).toLocaleString()+' บาท']:[]);
 function text(){
   const track=S.kind==='track',o=[];
@@ -483,6 +496,7 @@ function text(){
       o.push('',`${i+1}) ${pr(x).th} ${qty(x)} ${UNIT[pr(x).unit||0][0]}`,...lines(x));
     });
   }
+  if(estOn())o.push('',...estLines());
   if(docLines().length)o.push('',...docLines());
   if(!track&&S.word.trim())o.push('','ข้อความบนสินค้า: '+S.word.trim());
   if(!track&&S.like.length)o.push('','ผลงานที่ชอบ: '+S.like.map(c=>{const g=GAL.find(x=>x[0]===c);return c+' '+g[3]}).join(', '));
@@ -520,7 +534,7 @@ const p=pr(x);
   $('capB').textContent=(p.col?L('สี','')+cname(x):'')+(moq(x)&&qty(x)&&qty(x)<moq(x)?L(` · ต่ำกว่าขั้นต่ำ ${moq(x)} ${un(x)} ร้านจะแนะนำทางเลือกให้`,` · below the ${moq(x)}-piece minimum, we’ll suggest options`):'');
   $('total').textContent=S.kind==='track'||S.kind==='help'?'':n?L(`รวม ${n.toLocaleString()} ชิ้น`,`${n.toLocaleString()} pcs in total`):'';
   const ms=missing();$('miss').textContent=S.kind==='track'?'':ms.length?L('เพิ่มข้อมูลเหล่านี้ได้จะเริ่มงานเร็วขึ้น: ','Adding these helps us start faster: ')+ms.join(', '):L('ข้อมูลครบ พร้อมส่งให้ร้านแล้ว','All set, ready to send.');
-  $('rush').hidden=!(rush()&&S.kind==='help');paintEta();
+  $('rush').hidden=!(rush()&&S.kind==='help');paintEta();paintEst();
   const m=text();$('msg').textContent=m;
   $('send').href=`https://line.me/R/oaMessage/${OA}/?${encodeURIComponent(m)}`;
   save();
@@ -723,6 +737,7 @@ async function summary(){
     const all=(logo?[logo]:[]).concat(refs);
     if(all.length){rule();T(logo?'โลโก้ / รูปอ้างอิง':'รูปอ้างอิง',M,W-2*M,28,1);y+=8;const n=all.length>1?2:1,w=(W-2*M-20*(n-1))/n,ht=n>1?360:460;for(let i=0;i<all.length;i++){const m=await load(all[i]);if(logo&&!i){const yy=y;ops.push(()=>{g.fillStyle='#ccd2e3';g.fillRect(M,yy,w,ht)})}if(m)pic(m,M+(i%n)*(w+20),y+Math.floor(i/n)*(ht+20),w,ht)}y+=Math.ceil(all.length/n)*(ht+20)-20}
   }
+  if(estOn()){rule();const e=estLines();T(e[0],M,W-2*M,28,1);for(const l of e.slice(1))T(l,M,W-2*M,26)}
   if(S.note.trim()){rule();T(S.kind==='track'?'รายละเอียด':'หมายเหตุ',M,W-2*M,28,1);T(S.note.trim(),M,W-2*M,28)}
   const ms=missing(1);if(ms.length){rule();T('ข้อมูลที่ต้องขอเพิ่ม',M,W-2*M,28,1,'#c22a0e');T(ms.join(', '),M,W-2*M,28)}
   rule();T('ใบนี้เป็นการขอใบเสนอราคา ยังไม่ใช่การยืนยันสั่งผลิต ภาพและสีเป็นตัวอย่าง',M,W-2*M,24,0,'#555c7d');T('LINE @phuketcolourscreen · 076-355-248 · เปิดจันทร์–เสาร์ 08:30–17:30 น.',M,W-2*M,24,0,'#555c7d');y+=36;
@@ -829,8 +844,8 @@ function fromSets(){
   }
   Object.assign(S,{kind:'new',cur:0,items:items.length?items:[item()],id:f.id,key:f.key});
   for(const k of['name','org','phone','date'])if(h[k])S[k]=String(h[k]);
-  if(h.doc)S.doc=h.doc;
-  S.note=[h.note,h.head,...spec,rest.length?'เพิ่ม: '+rest.join(', '):''].filter(Boolean).join('\n').slice(0,400);
+  delete S.est;if(h.est&&Array.isArray(h.est.l)&&Array.isArray(h.est.t))S.est={h:String(h.est.h),l:h.est.l.map(String),t:h.est.t.map(String)};
+  S.note=[...spec,rest.length?'เพิ่ม: '+rest.join(', '):''].filter(Boolean).join('\n').slice(0,400);
   if(!items.length){S.kind='help';S.want=rest.join(', ').slice(0,500);S.people=String(h.items[0].q)}
 }
 const start=d=>{
@@ -838,7 +853,7 @@ const start=d=>{
   if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   S=o&&Array.isArray(o.items)&&o.items.length?{...fresh(),...o}:fresh();
   fromSets();
-  S.items=S.items.map(clean);{const ok=d=>({sk:(Array.isArray(d?.sk)?d.sk:[]).filter(q=>q&&PEN[q.c]&&Array.isArray(q.p)),lg:(Array.isArray(d?.lg)?d.lg:[]).filter(g=>g&&g.x>=0&&g.y>=0&&g.w>0).slice(0,6)}),z=S.dz&&typeof S.dz==='object'?S.dz:{};Object.assign(S,ok(S));S.dz={};for(const t of TPL)if(z[t.id]&&t.id!==S.tp)S.dz[t.id]=ok(z[t.id]);
+  S.items=S.items.map(clean);if(S.est&&!S.est.k)S.est.k=estKey();{const ok=d=>({sk:(Array.isArray(d?.sk)?d.sk:[]).filter(q=>q&&PEN[q.c]&&Array.isArray(q.p)),lg:(Array.isArray(d?.lg)?d.lg:[]).filter(g=>g&&g.x>=0&&g.y>=0&&g.w>0).slice(0,6)}),z=S.dz&&typeof S.dz==='object'?S.dz:{};Object.assign(S,ok(S));S.dz={};for(const t of TPL)if(z[t.id]&&t.id!==S.tp)S.dz[t.id]=ok(z[t.id]);
   // Drawings saved before templates existed were made on the T-shirt
   if(!TPL.some(t=>t.id===S.tp)){S.tp='';if(S.sk.length||S.lg.length){S.dz.tee={sk:S.sk,lg:S.lg};S.sk=[];S.lg=[]}}}S.like=(Array.isArray(S.like)?S.like:[]).filter(c=>GAL.some(g=>g[0]===c));if(!S.items[S.cur])S.cur=0;
   draw();

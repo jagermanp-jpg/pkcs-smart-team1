@@ -43,7 +43,7 @@ h1{font-size:clamp(30px,4.4vw,46px)}
 @media(min-width:1100px){#biz{grid-template-columns:repeat(5,1fr)}}
 section{padding-block:24px 0}section>h2{margin-bottom:12px}
 </style>
-<header><div class="w"><div class="hl"><b>Phuket Colour Screen</b><a href="/">มีแบบแล้ว? ไปหน้าบรีฟงาน</a></div><h1>จัดชุดยูนิฟอร์มให้ทีมคุณ <span style="white-space:nowrap">รู้งบทันที</span></h1><p class="soft">เลือกธุรกิจ เลือกชุด แล้วส่งให้ร้านทาง LINE ได้เลย ราคายังไม่รวม VAT 7%</p></div></header>
+<header><div class="w"><div class="hl"><b>Phuket Colour Screen</b><a href="/">มีแบบแล้ว? ไปหน้าบรีฟงาน</a></div><h1>จัดชุดยูนิฟอร์มให้ทีมคุณ <span style="white-space:nowrap">รู้งบทันที</span></h1><p class="soft">เลือกธุรกิจ เลือกชุด เห็นราคาเบื้องต้น แล้วขอใบเสนอราคาได้เลย ราคายังไม่รวม VAT 7%</p></div></header>
 <main class="w">
 <section><h2>ธุรกิจของคุณ</h2><div id="biz"></div></section>
 <style>
@@ -75,7 +75,7 @@ section{padding-block:24px 0}section>h2{margin-bottom:12px}
 .nt{color:var(--gold);font-size:15px;margin-top:6px}
 .ck{display:inline-flex;align-items:center;gap:8px;min-height:44px}.ck input{width:22px;min-height:22px;accent-color:var(--gold)}
 .fm{display:grid;gap:12px;margin-top:8px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
-#lgBox{display:flex;gap:14px;align-items:center}#lgImg{max-width:120px;max-height:90px;background:#ccd2e3;border-radius:8px;padding:6px}.fm label{font-weight:600;font-size:15px}
+.fm label{font-weight:600;font-size:15px}
 #err{color:var(--err);font-weight:600}#err:empty{display:none}#go{padding:22px;max-width:480px}#go[open]{display:grid;gap:12px}[aria-invalid=true]{border-color:var(--err)}aside{position:sticky;top:16px;background:var(--deep);border:1.5px solid var(--gold);border-radius:12px;padding:20px;display:grid;gap:10px;margin-top:24px}
 #tot{font-size:40px;font-weight:700;line-height:1.1}aside ul{list-style:none;margin:0;padding:0;font-size:15px}aside li{display:flex;gap:10px;justify-content:space-between;padding-block:4px}aside .vt{border-top:1.5px solid var(--line);margin-top:6px;padding-top:10px}aside li b{white-space:nowrap;font-weight:600}
 #lead{white-space:pre-line;padding:10px 12px;border-radius:8px;background:var(--fill);font-size:15px}
@@ -84,6 +84,8 @@ section{padding-block:24px 0}section>h2{margin-bottom:12px}
 @media(max-width:520px){.it{grid-template-columns:72px minmax(0,1fr)}.it .im{width:72px;height:72px}.it .ct{display:contents}.it .hd{align-self:center}.it .ct>:not(.hd){grid-column:1/-1;margin-top:0}}
 dialog{border:1.5px solid var(--gold);border-radius:12px;background:var(--bg);color:var(--ink);width:min(720px,calc(100% - 24px));max-height:88vh;padding:0 18px 18px}
 dialog::backdrop{background:#000a}
+#ask{width:min(460px,calc(100% - 24px))}#ask label{display:block;font-weight:600;margin-top:12px}#ask input{margin-top:4px;font-weight:400}#ask .gold{width:100%;margin-block:14px 10px}
+.two2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:62px;line-height:1.35}.two2 b{font-size:18px}.two2 small{font-size:14px;font-weight:400}
 .dh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);padding-block:12px}
 #pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#pl h3{grid-column:1/-1;font-size:17px;margin-top:8px}
 #pl button{padding:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--fill);text-align:start}#pl .im{display:block;width:100%;height:96px;object-fit:cover;background:#d5d7da}#pl span{display:block;padding:8px 10px;font-size:15px;line-height:1.35}#pl small{display:block;color:var(--soft);font-size:14px}
@@ -91,16 +93,17 @@ dialog::backdrop{background:#000a}
 <div class="cols">
 <section><h2>ปรับรายการได้เอง</h2><div id="items"></div>
 <button type="button" class="line" data-a="add" id="addb" style="margin-block:6px 26px">+ เพิ่มสินค้า</button>
-<h2>รายละเอียดสำหรับร้าน</h2>
-<div class="fm"><div class="two"><label for="name">ชื่อผู้ติดต่อ<input id="name" autocomplete="name" maxlength="80"></label><label for="org">ชื่อร้านหรือบริษัท (ถ้ามี)<input id="org" autocomplete="organization" maxlength="100"></label><label for="phone">เบอร์โทร (ถ้ามี)<input id="phone" type="tel" autocomplete="tel" maxlength="30"></label><label for="date">วันที่ต้องใช้งาน<input id="date" type="date"></label><label for="doc">เอกสาร<select id="doc"><option value="">ยังไม่แน่ใจ</option><option value="cash">เงินสด ไม่ต้องการใบกำกับภาษี</option><option value="tax">ต้องการใบกำกับภาษี</option></select></label><label for="logo">โลโก้ (ถ้ามี)<input id="logo" type="file" accept="image/*"></label></div>
-<div id="lgBox" hidden><img id="lgImg" alt="โลโก้ที่แนบ"><button type="button" class="link" data-a="nolg">ลบโลโก้</button></div>
-<label for="note">สี ตำแหน่งโลโก้ หรือสิ่งที่อยากได้เพิ่ม<textarea id="note" rows="3" maxlength="400" placeholder="เช่น เสื้อสีกรมท่า ปักโลโก้สีทอง"></textarea></label></div></section>
-<aside id="sum"><h2 id="st"></h2><div><div id="tot"></div><div id="avg" class="soft"></div></div><ul id="ls"></ul><div id="lead"></div>
-<p id="err" role="alert"></p><button type="button" class="gold" id="send">ส่งให้ร้านทาง LINE</button><button type="button" class="line" id="more" style="border-color:var(--gold);color:var(--gold)">ใส่รายละเอียดหรือวาดแบบต่อ</button><button type="button" class="line" data-a="copy" id="copy">คัดลอกข้อความ</button>
-<p class="soft">ราคาประมาณการ อาจปรับตามรูปแบบโลโก้และข้อความ ร้านจะยืนยันราคา แบบ และคิวผลิตก่อนเริ่มงาน งานสั่งตัด เลือกสี เนื้อผ้า และรูปแบบได้ สอบถามราคาเพิ่มเติม</p><p class="soft">เมื่อกดส่ง ร้านจะเก็บข้อมูลติดต่อและโลโก้ในคำขอนี้ เพื่อทำใบเสนอราคาและติดต่อกลับ ถ้าต้องการให้ลบ แจ้งได้ทาง LINE การส่งคำขอยังไม่ใช่การยืนยันสั่งผลิต</p></aside>
+</section>
+<aside id="sum"><h2 id="st"></h2><div><p>ราคาประเมินเบื้องต้น</p><div id="tot"></div><div id="avg" class="soft"></div></div><ul id="ls"></ul><div id="lead"></div>
+<button type="button" class="gold two2" id="quick" data-a="ask"><b>ขอใบเสนอราคาด่วน</b><small>ใส่แค่ชื่อ แล้วส่งทาง LINE ได้เลย</small></button>
+<button type="button" class="line two2" id="more" style="border-color:var(--gold);color:var(--gold)"><b>ใส่รายละเอียดก่อนขอราคา</b><small>เลือกสี แนบโลโก้ วันที่รับ ใบกำกับภาษี</small></button><button type="button" class="link" data-a="copy" id="copy">คัดลอกรายการและราคา</button>
+<p class="soft">ราคาประมาณการ อาจปรับตามรูปแบบโลโก้และข้อความ ร้านจะยืนยันราคา แบบ และคิวผลิตก่อนเริ่มงาน งานสั่งตัด เลือกสี เนื้อผ้า และรูปแบบได้ สอบถามราคาเพิ่มเติม</p><p class="soft">เมื่อกดส่ง ร้านจะเก็บข้อมูลติดต่อในคำขอนี้ เพื่อทำใบเสนอราคาและติดต่อกลับ ถ้าต้องการให้ลบ แจ้งได้ทาง LINE การส่งคำขอยังไม่ใช่การยืนยันสั่งผลิต</p></aside>
 </div></main>
-<div id="bar"><div><b id="bt"></b><span class="soft" id="ba"></span></div><button type="button" class="gold" data-a="sum">ดูสรุปและส่ง</button></div>
+<div id="bar"><div><b id="bt"></b><span class="soft" id="ba"></span></div><button type="button" class="gold" data-a="sum">ดูราคาและขอใบเสนอราคา</button></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt">เพิ่มสินค้า</h2><button type="button" class="line" data-a="close">ปิด</button></div><div id="pl"></div></dialog>
+<dialog id="ask" aria-labelledby="aT"><div class="dh"><h2 id="aT">ขอใบเสนอราคาด่วน</h2><button type="button" class="line" data-a="noask">ปิด</button></div><p id="aP" class="soft"></p>
+<label for="name">ชื่อผู้ติดต่อ<input id="name" autocomplete="name" maxlength="80"></label><label for="phone">เบอร์โทร (ถ้ามี)<input id="phone" type="tel" autocomplete="tel" maxlength="30"></label><p id="err" role="alert"></p>
+<button type="button" class="gold" id="send">ส่งขอใบเสนอราคาทาง LINE</button><p class="soft" id="aN"></p><p class="soft">สี โลโก้ และวันที่รับ คุยต่อในแชตได้</p></dialog>
 <dialog id="go" aria-labelledby="goT"><h2 id="goT" role="status"></h2><p id="goP"></p><a class="gold" id="goA" target="_blank" rel="noopener">เปิด LINE</a><button type="button" class="line" id="goC">คัดลอกข้อความอีกครั้ง</button><button type="button" class="line" id="goX">ปิด</button></dialog>
 <script src="prices.js"></script>
 <script>
@@ -108,7 +111,7 @@ dialog::backdrop{background:#000a}
 const $=i=>document.getElementById(i),B=n=>Math.round(n).toLocaleString('en'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const ORDER=['XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL'];
 let S={b:'cafe',n:10,t:1,items:makeSet('cafe',1,10),date:'',name:'',org:'',phone:'',doc:'',note:''};
-const F=['date','name','org','phone','doc','note'];let logo='',code='',sent='';
+const F=['name','phone'];let logo='',code='',sent='';
 const BA={tote:'<path d="M35 40V28a15 15 0 0 1 30 0V40" fill="none" stroke="#b98f52" stroke-width="4"/><path d="M22 38H78L82 86H18Z" fill="#efe3c8"/><path d="M19 74H81L82 86H18Z" fill="#1c2f63"/>',jute:'<path d="M36 40V29a14 14 0 0 1 28 0V40" fill="none" stroke="#6f4d26" stroke-width="4"/><path d="M20 38H80V86H20Z" fill="#c39a5f"/><path d="M20 46H80M20 54H80M20 62H80M20 70H80M20 78H80M30 38V86M40 38V86M50 38V86M60 38V86M70 38V86" stroke="#a98048" stroke-width="1"/>',shop:'<path d="M36 36V25a14 14 0 0 1 28 0V36" fill="none" stroke="#a03a2c" stroke-width="4"/><path d="M20 35H68V88H20Z" fill="#d65a43"/><path d="M68 35 82 42V80L68 88Z" fill="#a83f2d"/>',pvc:'<path d="M35 40V28a15 15 0 0 1 30 0V40" fill="none" stroke="#1c2f63" stroke-width="4"/><path d="M20 38H80V86H20Z" fill="#a9dbe6" fill-opacity=".65" stroke="#1c2f63" stroke-width="3"/><path d="M30 46 44 80M40 46 54 80" stroke="#fff" stroke-width="3" opacity=".8"/>',duffel:'<path d="M34 46C34 22 66 22 66 46" fill="none" stroke="#111b36" stroke-width="4"/><rect x="12" y="42" width="76" height="40" rx="14" fill="#26396d"/><path d="M30 42V82M70 42V82" stroke="#f3c64f" stroke-width="4"/><path d="M18 50H82" stroke="#111b36" stroke-width="2"/>',draw:'<path d="M30 34 20 84M70 34 80 84" stroke="#8a6a3c" stroke-width="2.5"/><path d="M28 32C38 40 62 40 72 32L76 86H24Z" fill="#efe3c8"/><path d="M27 32C38 24 62 24 73 32L72 42H28Z" fill="#2f7f86"/>',cool:'<path d="M34 40V30H66V40" fill="none" stroke="#7b4a22" stroke-width="4"/><rect x="18" y="38" width="64" height="46" rx="5" fill="#e98b3a"/><path d="M18 50H82" stroke="#fff3" stroke-width="3"/><path d="M50 56V76M41 61 59 71M59 61 41 71" stroke="#fff" stroke-width="3"/>',sarong:'<path d="M20 22H70Q80 22 80 32V84H30Q20 84 20 74Z" fill="#3a9aa6"/><path d="M20 38Q35 28 50 38T80 38M20 54Q35 44 50 54T80 54M20 70Q35 60 50 70T80 70" fill="none" stroke="#d8f0ee" stroke-width="4"/>',kidset:'<path d="M36 22C28 8 72 8 64 22V30H36Z" fill="#fff"/><path d="M38 38H62V52H74V88H26V52H38Z" fill="#e4674f"/><rect x="38" y="62" width="24" height="14" rx="2" fill="#f3c64f"/>'};
 const im=(p,wide,v)=>PRODUCTS[p].bag&&!PRODUCTS[p].v[v||0].im?`<svg class="im" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${BA[PRODUCTS[p].bag]}</svg>`:`<img class="im"${/^g_/.test(PRODUCTS[p].v[v||0].im)?' style="object-fit:contain;background:#fefefe"':/^k_/.test(PRODUCTS[p].v[v||0].im)?' style="object-position:50% 25%"':''} src="img/${PRODUCTS[p].v[v||0].im||p}${wide?'':'_f'}.jpg" alt="" loading="lazy">`;
 const unit=()=>S.b=='brand'?'ชุด':'คน';
@@ -136,11 +139,11 @@ const rush=c=>eta(c)?.v==='no';
 const biz=()=>BUSINESSES.find(x=>x.id==S.b);
 const full=it=>{const P=PRODUCTS[it.p];return P.n+(P.v.length>1||P.q?' '+P.v[it.v].n:'')+(it.x?' '+P.extra.n.split(' ')[0]:'')};
 const sizes=it=>ORDER.filter(z=>it.sz&&it.sz[z]).map(z=>z+' '+it.sz[z]).join(', ');
-function missing(c){const m=[];if(S.items.some((it,i)=>it.sz&&!it.own&&c.r[i].n))m.push('จำนวนแยกไซส์');if(!S.date)m.push('วันที่ต้องการรับ');if(!S.phone.trim())m.push('เบอร์โทร');if(!S.doc)m.push('เงินสด / ใบกำกับภาษี');if(S.doc==='tax')m.push('ข้อมูลออกใบกำกับ');if(!logo)m.push('ไฟล์โลโก้');return m}
+function missing(c){const m=['สี'];if(S.items.some((it,i)=>it.sz&&!it.own&&c.r[i].n))m.push('จำนวนแยกไซส์');if(!S.date)m.push('วันที่ต้องการรับ');if(!S.phone.trim())m.push('เบอร์โทร');if(!S.doc)m.push('เงินสด / ใบกำกับภาษี');if(S.doc==='tax')m.push('ข้อมูลออกใบกำกับ');if(!logo)m.push('ไฟล์โลโก้');return m}
 const itemLines=c=>S.items.map((it,i)=>{const r=c.r[i];return r.n?{it,r,head:`${full(it)} ${r.n.toLocaleString('en')} ชิ้น${r.wait?' (ขอราคา)':' = '+B(r.total)+' บาท'}`,sub:[it.sz&&sizes(it)?'ไซส์ '+sizes(it)+(it.own?'':' (ยังไม่ยืนยันไซส์)'):'',plain(PRODUCTS[it.p])?`สินค้าเปล่า ${r.wait?'รอราคา':B(r.goods)+' บาท'} + งานโลโก้ ${r.lines.length?B(r.logo)+' บาท ('+r.lines.join(' + ')+')':'ไม่มี'}`:r.lines.join(' + ')].filter(Boolean)}:null}).filter(Boolean);
 const totals=c=>['รวมก่อน VAT ประมาณ '+B(c.total)+' บาท','รวม VAT 7% ประมาณ '+B(c.total+Math.round(c.total*VAT))+' บาท'+(c.wait?' (ยังไม่รวมสินค้าที่ขอราคา)':'')];
 function text(c){
-  const o=[(rush(c)?'🔴 งานด่วน':'🟢 ลูกค้าใหม่')+' · ขอใบเสนอราคา','PKCS EXPRESS BRIEF #'+(code?code+'-':'')+S.ref,'จัดชุดตามธุรกิจ: '+biz().n+' '+S.n+' '+unit(),'','ชื่อ: '+(S.name.trim()||'-')];
+  const o=[(rush(c)?'🔴 งานด่วน':'🟢 ลูกค้าใหม่')+' · ขอใบเสนอราคา','⚡ ขอราคาเบื้องต้นด่วน ยังไม่ได้ใส่สีและรายละเอียด','PKCS EXPRESS BRIEF #'+(code?code+'-':'')+S.ref,'จัดชุดตามธุรกิจ: '+biz().n+' '+S.n+' '+unit(),'','ชื่อ: '+(S.name.trim()||'-')];
   if(S.org.trim())o.push('ร้าน/บริษัท: '+S.org.trim());if(S.phone.trim())o.push('โทร: '+S.phone.trim());
   o.push('ต้องการรับ: '+(S.date?S.date.split('-').reverse().join('/'):'ยังไม่ระบุ'),etaLine(c),'');
   itemLines(c).forEach((l,i)=>o.push(`${i+1}) ${l.head}`,...l.sub));
@@ -157,7 +160,7 @@ function sum(){
   if(c.logo)$('ls').innerHTML+=`<li class="vt"><span>ค่าสินค้า</span><b>${B(c.total-c.logo)}</b></li><li><span>ค่างานปักและสกรีน</span><b>${B(c.logo)}</b></li>`;
   if(c.pcs)$('ls').innerHTML+=`<li class="vt"><span>VAT 7%</span><b>${B(c.total*VAT)}</b></li><li><b>รวม VAT</b><b>${B(c.total+Math.round(c.total*VAT))}</b></li>`;
   $('lead').textContent=leadText(c);$('lead').hidden=!c.pcs;
-  const ok=c.pcs>0;for(const k of['send','more','copy']){$(k).disabled=!ok;$(k).style.opacity=ok?1:.4}return c;
+  const ok=c.pcs>0;for(const k of['quick','more','copy']){$(k).disabled=!ok;$(k).style.opacity=ok?1:.4}return c;
 }
 // ลิงก์ไปสินค้าเดียวกันในหน้าบรีฟ (หน้าบรีฟจับคู่รหัสให้ใน SET)
 const cat=it=>`/?item=${it.p}&v=${it.v}`;
@@ -195,7 +198,7 @@ document.addEventListener('click',e=>{
   else if(d.t){S.t=+d.t;S.items=makeSet(S.b,S.t,S.n);draw()}
   else if(d.p||d.bag){addP(d.p||d.bag,+d.v||0);$('dlg').close();draw();$('items').lastElementChild.scrollIntoView({block:'center'})}
   else if(d.a=='n-')setN(S.n-1);else if(d.a=='n+')setN(S.n+1);
-  else if(d.a=='sum')$('sum').scrollIntoView();else if(d.a=='nolg'){logo='';$('lgBox').hidden=true;$('logo').value='';sum()}
+  else if(d.a=='sum')$('sum').scrollIntoView();else if(d.a=='ask'){const c=calcAll(S.items);$('aP').textContent=biz().n+' '+S.n+' '+unit()+' ราคาประเมิน '+B(c.total)+' บาท ก่อน VAT'+(c.wait?' ยังไม่รวมสินค้าที่ขอราคา':'');$('aN').textContent=shut(iso(bk()))?`วันนี้ร้านหยุด ส่งไว้ได้เลย ทีมงานจะตอบกลับวันที่ ${fmt(after(iso(bk())))}`:'ทีมงานตอบกลับในเวลาทำการ 08:30–17:30 น.';$('err').textContent='';$('ask').showModal();$('name').focus()}else if(d.a=='noask')$('ask').close();
   else if(d.a=='add')$('dlg').showModal();else if(d.a=='close')$('dlg').close();
   else if(d.a=='al'){S.items[i].l.push({k:'d1',c:1});S.t=null;draw()}
   else if(d.a=='dl'){S.items[i].l.splice(+d.j,1);S.t=null;draw()}
@@ -213,19 +216,14 @@ document.addEventListener('change',e=>{
 for(const k of F)$(k).addEventListener('input',e=>{S[k]=e.target.value;$('err').textContent='';e.target.removeAttribute('aria-invalid');sum();save()});
 $('dlg').addEventListener('click',e=>{if(e.target==$('dlg'))$('dlg').close()});
 const good=x=>x&&BUSINESSES.some(b=>b.id==x.b)&&Array.isArray(x.items)&&x.items.every(i=>PRODUCTS[i.p]&&PRODUCTS[i.p].v[i.v]&&i.l.every(l=>LOGOS[l.k]));
-function start(d){let x=d&&d.b?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('pkcs-set-1'))}catch(e){}if(good(x)){x.items.forEach(i=>{const v=PRODUCTS[i.p].v[i.v];if(v.s&&!i.sz)i.sz=splitSizes(v,i.q);if(!v.s)delete i.sz});S={...S,...x}}
+function start(d){let x=d&&d.b?d:null;if(!x)try{x=JSON.parse(localStorage.getItem('pkcs-set-1'))}catch(e){}if(good(x)){x.items.forEach(i=>{const v=PRODUCTS[i.p].v[i.v];if(v.s&&!i.sz)i.sz=splitSizes(v,i.q);if(!v.s)delete i.sz});S={...S,...x,date:'',doc:'',org:'',note:''}}
   if(!/^[A-Z0-9]{4}$/.test(S.ref||''))S.ref=Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0');if(!S.key)S.key=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
   // มาจากหน้าบรีฟ: /sets/?add=สินค้า&v=แบบ
   const u=new URLSearchParams(location.search),a=u.get('add'),ok=a&&Object.hasOwn(PRODUCTS,a);
   if(ok){if(!good(x))S.items=[];addP(a,PRODUCTS[a].v[+u.get('v')]?+u.get('v'):0)}if(location.search)history.replaceState(null,'',location.pathname);
-  $('date').min=iso(bk());draw();if(ok)setTimeout(()=>$('items').lastElementChild.scrollIntoView({block:'center'}),300)}
-// โลโก้: ย่อในเครื่องก่อนส่ง
+  draw();if(ok)setTimeout(()=>$('items').lastElementChild.scrollIntoView({block:'center'}),300)}
 const load=u=>new Promise(ok=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>ok(null);m.src=u});
 const jpg=(c,max)=>{for(let q=.86;;q-=.12){const u=c.toDataURL('image/jpeg',q);if(u.length<max||q<.4)return u}};
-$('logo').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),m=await load(u);URL.revokeObjectURL(u);
-  if(!m||!m.width){$('err').textContent='เปิดไฟล์โลโก้นี้ไม่ได้ ใช้ PNG หรือ JPG หรือส่งไฟล์ต้นฉบับในแชท LINE';e.target.value='';return}
-  const k=Math.min(1,1200/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.max(1,m.width*k);c.height=Math.max(1,m.height*k);const g=c.getContext('2d');g.fillStyle='#ccd2e3';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);
-  logo=jpg(c,1200000);$('lgImg').src=logo;$('lgBox').hidden=false;$('err').textContent='';sum()});
 // ใบสรุปเป็นรูป ส่งเข้ากลุ่ม Fast Track
 async function picture(c){
   const W=1080,M=56,FF='Anuphan,"Noto Sans Thai",Thonburi,sans-serif';
@@ -236,7 +234,7 @@ async function picture(c){
   const rule=()=>{y+=20;const yy=y;ops.push(()=>{g.fillStyle='#c9cee2';g.fillRect(M,yy,W-2*M,2)});y+=24};
   const pic=(m,x,yy,w,hh)=>{const k=Math.min(w/m.width,hh/m.height),a=m.width*k,b=m.height*k;ops.push(()=>g.drawImage(m,x+(w-a)/2,yy+(hh-b)/2,a,b))};
   const w=W-2*M;
-  T('PHUKET COLOUR SCREEN',M,w,28,1,'#fff');T('ขอราคาชุดยูนิฟอร์ม #'+S.ref,M,w,50,1,'#f3c64f');T('จัดชุดตามธุรกิจ: '+biz().n+' '+S.n+' '+unit(),M,w,30,1,'#fff');y+=22;const hh=y;y+=36;
+  T('PHUKET COLOUR SCREEN',M,w,28,1,'#fff');T('ขอใบเสนอราคาด่วน #'+S.ref,M,w,50,1,'#f3c64f');T('จัดชุดตามธุรกิจ: '+biz().n+' '+S.n+' '+unit(),M,w,30,1,'#fff');y+=22;const hh=y;y+=36;
   T([S.name.trim()||'-',S.org.trim(),S.phone.trim()].filter(Boolean).join(' · '),M,w,32,1);
   T('ต้องการรับ: '+(S.date?S.date.split('-').reverse().join('/'):'ยังไม่ระบุ'),M,w,28);T(etaLine(c),M,w,28,1,rush(c)?'#c22a0e':'#8a6200');
   for(const[i,l]of itemLines(c).entries()){rule();const y0=y,s=document.querySelectorAll('#items .im')[S.items.indexOf(l.it)];
@@ -262,7 +260,7 @@ const put=async t=>{try{await Promise.race([navigator.clipboard.writeText(t),new
 let busy=false;
 $('send').onclick=async()=>{
   if(busy)return;if(!S.name.trim()){$('err').textContent='ใส่ชื่อผู้ติดต่อก่อนนะคะ';$('name').setAttribute('aria-invalid','true');$('name').focus();return}
-  busy=true;$('goT').textContent='กำลังเตรียมคำขอราคา…';$('goP').textContent='รอสักครู่ อย่าเพิ่งปิดหน้านี้';for(const k of['goA','goC','goX'])$(k).hidden=true;$('go').showModal();
+  busy=true;$('ask').close();$('goT').textContent='กำลังเตรียมคำขอราคา…';$('goP').textContent='รอสักครู่ อย่าเพิ่งปิดหน้านี้';for(const k of['goA','goC','goX'])$(k).hidden=true;$('go').showModal();
   const ok=await deliver();busy=false;const m=text(calcAll(S.items)),url=`https://line.me/R/oaMessage/${OA}/?${encodeURIComponent(m)}`,cp=await put(m);
   $('goT').textContent=ok?`คำขอ ${code} พร้อมส่ง`:'พร้อมส่งทาง LINE';
   $('goP').textContent=mobile?(ok?'ร้านได้รับคำขอแล้ว เหลืออีกขั้นเดียว เปิด LINE แล้วกดส่งข้อความ เพื่อให้เราตอบกลับในแชทของคุณได้':'เปิด LINE แล้วกดส่งข้อความ จากนั้นแนบไฟล์โลโก้ต่อในแชท'):(cp?'คัดลอกข้อความให้แล้ว ':'กดคัดลอกข้อความด้านล่าง ')+'เปิดแชท Phuket Colour Screen ใน LINE วางข้อความแล้วกดส่ง'+(ok?' ร้านได้รับใบสรุปแล้ว':'');
@@ -272,7 +270,8 @@ $('send').onclick=async()=>{
 $('goC').onclick=async()=>{$('goC').textContent=await put(text(calcAll(S.items)))?'คัดลอกแล้ว':'คัดลอกไม่ได้';setTimeout(()=>$('goC').textContent='คัดลอกข้อความอีกครั้ง',2500)};
 $('goX').onclick=()=>$('go').close();$('go').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 // ส่งต่อไปหน้าบรีฟ โดยไม่ต้องกรอกใหม่
-$('more').onclick=()=>{const c=calcAll(S.items);try{localStorage.setItem('pkcs-set-handoff',JSON.stringify({t:Date.now(),name:S.name,org:S.org,phone:S.phone,date:S.date,doc:S.doc,note:S.note,head:`จัดชุด ${biz().n} ${S.n} ${unit()} งบประมาณ ${B(c.total)} บาท ก่อน VAT`,items:S.items.map((it,i)=>({p:it.p,v:it.v,q:c.r[i].n,sz:it.own?it.sz:null,x:it.x?1:0,l:it.l.map(l=>l.k),n:full(it)})).filter(x=>x.q)}))}catch(e){}location.href='/?from=sets'};
+$('more').onclick=()=>{const c=calcAll(S.items),est={h:`${biz().n} ${S.n} ${unit()}`,l:itemLines(c).map(l=>l.head+(plain(PRODUCTS[l.it.p])?` (สินค้าเปล่า ${B(l.r.goods)}${l.r.logo?' + งานโลโก้ '+B(l.r.logo):''})`:'')),t:totals(c)};
+  try{localStorage.setItem('pkcs-set-handoff',JSON.stringify({t:Date.now(),name:S.name,phone:S.phone,est,items:S.items.map((it,i)=>({p:it.p,v:it.v,q:c.r[i].n,sz:it.own?it.sz:null,x:it.x?1:0,l:it.l.map(l=>l.k),n:full(it)})).filter(x=>x.q)}))}catch(e){}location.href='/?from=sets'};
 fetch(API+'/info',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.holidays)){HOL=j.holidays;sum()}}).catch(()=>{});
 const h=window.claude&&window.claude.hot;if(h&&h.snapshot)h.snapshot(()=>S);
 if(h&&h.ready)h.ready(start);else start(h&&h.data);
