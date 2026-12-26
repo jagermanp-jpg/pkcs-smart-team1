@@ -783,13 +783,13 @@ $('fq').oninput=search;
 $('fp').onchange=e=>{fpid=e.target.value;faq()};
 $('fuse').onclick=()=>{if(S.kind==='track'||S.kind==='help')S.kind='new';swap(fpid);draw();$('itemsBox').scrollIntoView()};
 // มาจากหน้าจัดชุดตามธุรกิจ (/sets/): เติมสินค้า จำนวน และข้อมูลติดต่อให้
-const SET={tee:['cc','cp'],over:'over',baby:'baby',kid:'kid',long:'ls',sweat:'sweat',polo:'polo-tk',cot:['cot100','cotsp'],ps013:'ps013',ps003:'ps003',ps019:'ps019',pg007:'pg007',cpoly:'polo-custom',subt:'sub',subp:'sub',apron:'apron',shirt:'oxford',mech:'shop',refl:'refl',work:['wtk','wtk','wib','wib'],jack:'jk',cap:['cap7','cap7',0,'hip','buck',0,'kcap'],tote:'bagc',bjute:'bagj',umb:['um22','um22','um30','um30']};
+const SET={tee:['cc','cp'],over:'over',baby:'baby',kid:'kid',long:'ls',sweat:'sweat',polo:'polo-tk',cot:['cot100','cotsp'],ps013:'ps013',ps003:'ps003',ps019:'ps019',pg007:'pg007',cpoly:'polo-custom',subt:'sub',subp:'sub',apron:'apron',apronx:'apron',shirt:'oxford',mech:'shop',refl:'refl',work:['wtk','wtk','wib','wib'],jack:'jk',cap:['cap7','cap7',0,'hip','buck',0,'kcap'],tote:'bagc',bjute:'bagj',umb:['um22','um22','um30','um30']};
 function fromSets(){
   if(new URLSearchParams(location.search).get('from')!=='sets')return;
   let h;try{h=JSON.parse(localStorage.getItem('pkcs-set-handoff'));localStorage.removeItem('pkcs-set-handoff')}catch(e){}
   history.replaceState(null,'',location.pathname);
   if(!h||!Array.isArray(h.items)||!h.items.length||!(Date.now()-h.t<36e5))return;
-  const items=[],rest=[],f=fresh();
+  const items=[],rest=[],spec=[],f=fresh();
   for(const i of h.items){
     const m=SET[i.p],id=Array.isArray(m)?m[i.v]:m;
     if(!id||!PM[id]||items.length>=6){rest.push(`${i.n} ${i.q} ชิ้น`);continue}
@@ -799,12 +799,13 @@ function fromSets(){
     if(x.tech!=='sub')x.tech=!l.length?'any':{e:'emb',d:'dft',s:'silk'}[l[0][0]]||'any';
     x.pos=front&&back?'both':back?'back':'left';
     if(id==='polo-custom'){const j=p.opt[0].v.findIndex(v=>i.n.includes('ผ้า '+v[0]));if(j>0)x.opt[0]=j}
+    if(i.p==='apronx')spec.push(i.n);
     items.push(x);
   }
   Object.assign(S,{kind:'new',cur:0,items:items.length?items:[item()],id:f.id,key:f.key});
   for(const k of['name','org','phone','date'])if(h[k])S[k]=String(h[k]);
   if(h.doc)S.doc=h.doc;
-  S.note=[h.note,h.head,rest.length?'เพิ่ม: '+rest.join(', '):''].filter(Boolean).join('\n').slice(0,400);
+  S.note=[h.note,h.head,...spec,rest.length?'เพิ่ม: '+rest.join(', '):''].filter(Boolean).join('\n').slice(0,400);
   if(!items.length){S.kind='help';S.want=rest.join(', ').slice(0,500);S.people=String(h.items[0].q)}
 }
 const start=d=>{
