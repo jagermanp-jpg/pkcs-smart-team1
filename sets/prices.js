@@ -155,14 +155,4 @@ function makeItem(p, v, q, l, m) {
 }
 // โลโก้เล็ก 1 จุดที่ใส่ให้ตอนเลือก "ใส่โลโก้"
 const small = p => ['tee', 'over', 'baby', 'crop', 'kid', 'long', 'sweat', 'tote', 'umb'].includes(p) ? 'd1' : 'e1';
-// จำนวนมากที่สุดที่ซื้อได้ในงบ ถ้าขั้นต่ำยังเกินงบ ได้ 0
-function fit(p, v, l, money) {
-  const P = PRODUCTS[p], V = P.v[v], step = P.pack || 1, min = Math.max(P.pack || 1, P.min || 0, V.tier ? V.tier[0][0] : 1);
-  const cost = n => calc(makeItem(p, v, n, l)).total;
-  if (P.q || cost(min) > money) return 0;
-  let a = min, b = min;
-  while (b < 20000 && cost(b) <= money) { a = b; b += Math.max(step, Math.floor(b / step) * step); }
-  while (b - a > step) { const m = a + Math.floor((b - a) / 2 / step) * step; if (m === a) break; if (cost(m) <= money) a = m; else b = m; }
-  return a;
-}
-if (typeof module !== 'undefined') module.exports = { PRODUCTS, LOGOS, BUSINESSES, calc, calcAll, makeItem, fit, small, PACKS, splitSizes };
+if (typeof module !== 'undefined') module.exports = { PRODUCTS, LOGOS, BUSINESSES, calc, calcAll, makeItem, small, PACKS, splitSizes };
